@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서울대 한국어 2A 9과 형성평가 (25문항)</title>
+    <!-- React & Babel CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body { 
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; 
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // 서울대 한국어 2A 9과(건강한 생활) 형성평가 25문항 데이터셋
+        const unit9Questions = [
+            {
+                id: 1,
+                category: "어휘",
+                question: "다음 대화의 빈칸에 들어갈 알맞은 약/처방 동작 어휘를 고르십시오.",
+                passage: "가: 손가락을 커터 칼에 조금 베였어요.\n나: 상처에 연고를 (      ) 반창고를 붙이세요.",
+                options: ["바르고", "먹고", "넣고", "짓고"],
+                answer: 0,
+                hint: "'연고'는 피부 상처 부위에 '바르다' 표현과 함께 쓰입니다.",
+                explanation: "연고는 상처 부위에 문질러 바르는 약이므로 '연고를 바르다'가 올바른 표현입니다."
+            },
+            {
+                id: 2,
+                category: "어휘",
+                question: "다음 빈칸에 들어갈 알맞은 안약 사용 동사를 고르십시오.",
+                passage: "가: 컴퓨터를 오래 봐서 눈이 건조하고 뻑뻑해요.\n나: 인공눈물이나 안약을 (      ) 보세요.",
+                options: ["먹어", "넣어", "발라", "붙여"],
+                answer: 1,
+                hint: "눈에 액체 상태의 안약을 떨어뜨릴 때는 '넣다'를 사용합니다.",
+                explanation: "안약이나 인공눈물은 눈 안에 떨어뜨려 사용하므로 '안약을 넣다'라고 합니다."
+            },
+            {
+                id: 3,
+                category: "어휘",
+                question: "다음 대화의 빈칸에 들어갈 적절한 파스 사용 어휘를 고르십시오.",
+                passage: "가: 운동을 무리해서 어깨가 너무 뭉치고 아파요.\n나: 그럼 어깨에 파스를 (      ) 보세요.",
+                options: ["붙여", "발라", "먹어", "넣어"],
+                answer: 0,
+                hint: "파스는 접착 성분이 있어 통증 부위에 붙여서 사용합니다.",
+                explanation: "파스는 피부 표면에 붙이는 약품이므로 '파스를 붙이다'를 씁니다."
+            },
+            {
+                id: 4,
+                category: "어휘",
+                question: "다음 설명에 해당하는 약의 종류로 가장 알맞은 것을 고르십시오.",
+                passage: "가: 점심을 먹고 나서 속이 더부룩하고 소화가 안 돼요.\n나: 그럼 약국에 가서 (      )(을)를 사서 드세요.",
+                options: ["소화제", "두통약", "안약", "연고"],
+                answer: 0,
+                hint: "음식물이 잘 내려가지 않고 체했을 때 먹는 약입니다.",
+                explanation: "소화가 되지 않거나 배탈이 났을 때 먹는 약은 '소화제'입니다."
+            },
+            {
+                id: 5,
+                category: "어휘",
+                question: "다음 설명에 알맞은 수면 관련 증상 표현을 고르십시오.",
+                passage: "가: 요즘 밤에 (      ) 낮에 너무 졸리고 피곤해요.\n나: 자기 전에 따뜻한 우유를 마시거나 조용한 음악을 들어 보세요.",
+                options: ["잠을 잘 못 자서", "입맛이 없어서", "머리가 빠져서", "살이 빠져서"],
+                answer: 0,
+                hint: "불면증처럼 밤에 쉽게 잠들지 못하는 상태를 뜻합니다.",
+                explanation: "밤에 수면을 취하지 못하는 상태를 '잠을 잘 못 자다'라고 표현합니다."
+            },
+            {
+                id: 6,
+                category: "어휘",
+                question: "다음 빈칸에 들어갈 신체 식욕 관련 어휘를 고르십시오.",
+                passage: "가: 맛있는 음식을 봐도 별로 먹고 싶지 않아요.\n나: 요즘 스트레스가 많아서 (      )(이/가) 없는 것 같네요.",
+                options: ["입맛", "기운", "감기", "배탈"],
+                answer: 0,
+                hint: "음식을 먹고 싶어 하는 욕구나 맛을 느끼는 감각을 뜻합니다.",
+                explanation: "음식을 먹고자 하는 욕구가 없을 때 '입맛이 없다'라고 합니다."
+            },
+            {
+                id: 7,
+                category: "어휘",
+                question: "다음 증상이 있을 때 찾아가야 하는 병원 진료 과목을 고르십시오.",
+                passage: "가: 상한 음식을 먹었는지 배가 심하게 아프고 계속 설사를 해요.\n나: 빨리 (      )에 가셔서 진료를 받으세요.",
+                options: ["내과", "안과", "치과", "피부과"],
+                answer: 0,
+                hint: "위장 질환, 감기, 소화기 계통 이상을 진료하는 곳입니다.",
+                explanation: "배탈, 설사, 소화불량 등 내장 기관의 질환은 '내과'에서 진료합니다."
+            },
+            {
+                id: 8,
+                category: "어휘",
+                question: "다음 증상에 알맞은 병원 진료 과목을 고르십시오.",
+                passage: "가: 목이 부어서 침을 삼킬 때마다 너무 아파요.\n나: 목이나 코, 귀가 아플 때는 (      )에 가야 해요.",
+                options: ["이비인후과", "정형외과", "피부과", "치과"],
+                answer: 0,
+                hint: "귀(耳), 코(鼻), 목/인후(咽喉) 질환을 전문으로 치료하는 과입니다.",
+                explanation: "목이 붓거나 인후통, 편도선염이 있을 때는 '이비인후과'에 갑니다."
+            },
+            {
+                id: 9,
+                category: "어휘",
+                question: "다음 증상에 어울리는 병원을 고르십시오.",
+                passage: "가: 요즘 얼굴 피부에 여드름이 많이 나고 간지러워요.\n나: 그렇다면 (      )에 가서 상담을 받아 보는 게 좋겠어요.",
+                options: ["피부과", "안과", "내과", "이비인후과"],
+                answer: 0,
+                hint: "피부 트러블이나 상처, 알레르기 반응을 치료하는 곳입니다.",
+                explanation: "얼굴에 뭐가 나거나 피부 질환이 있을 때는 '피부과'를 방문합니다."
+            },
+            {
+                id: 10,
+                category: "어휘",
+                question: "다음 빈칸에 들어갈 알맞은 병원 이름을 고르십시오.",
+                passage: "가: 계단에서 발을 삐끗해서 발목 뼈가 아프고 부었어요.\n나: 뼈나 근육을 다쳤을 때는 (      )에 가 보세요.",
+                options: ["정형외과", "치과", "이비인후과", "안과"],
+                answer: 0,
+                hint: "뼈, 관절, 근육 등의 질환 및 외상을 다루는 진료과입니다.",
+                explanation: "뼈나 관절, 척추, 근육 손상 치료는 '정형외과'에서 담당합니다."
+            },
+            {
+                id: 11,
+                category: "문법",
+                question: "다음 대화의 빈칸에 알맞은 외양/상태 추측 표현을 고르십시오.",
+                passage: "가: 오늘 얼굴이 많이 (      ). 무슨 힘든 일 있으세요?\n나: 어제 밤새워서 보고서를 쓰느라 2시간밖에 못 잤거든요.",
+                options: ["피곤해 보여요", "피곤하게 돼요", "피곤하기로 했어요", "피곤할까 해요"],
+                answer: 0,
+                hint: "시각적 관찰을 바탕으로 상대의 상태를 추측할 때 '형용사 + -아/어 보이다'를 씁니다.",
+                explanation: "겉모습을 보고 추측하여 말하는 표현은 '형용사 + -아/어 보이다'로, '피곤해 보여요'가 정답입니다."
+            },
+            {
+                id: 12,
+                category: "문법",
+                question: "다음 빈칸에 알맞은 형용사 활용 형태를 고르십시오.",
+                passage: "가: 이 상자를 혼자 옮길 수 있겠어요?\n나: 네, 크기는 크지만 생각보다 가벼워요.\n가: 그래요? 그래도 혼자 들기에는 좀 (      ) 제가 같이 들어 줄게요.",
+                options: ["무거워 보이는데", "무겁지 않은데", "무겁게 되는데", "무겁기로 한데"],
+                answer: 0,
+                hint: "'무겁다' + '-아/어 보이다'의 결합 형태입니다. (ㅂ 불규칙: 무거워)",
+                explanation: "'무겁다'는 ㅂ 불규칙 형용사이므로 '-아/어 보이다'와 결합하면 '무거워 보이다'가 됩니다."
+            },
+            {
+                id: 13,
+                category: "문법",
+                question: "다음 대화의 빈칸에 알맞은 칭찬 표현을 고르십시오.",
+                passage: "가: 오늘 새 원피스를 입었는데 어때요?\n나: 화사하고 정말 (      ). 잘 어울려요!",
+                options: ["예뻐 보여요", "예쁘기로 했어요", "예쁠까 해요", "예쁘게 되어요"],
+                answer: 0,
+                hint: "'예쁘다' + '-아/어 보이다' -> ㅡ 탈락 후 '예뻐 보이다'",
+                explanation: "'예쁘다'의 어간 뒤에 '-어 보이다'가 결합하여 '예뻐 보여요'가 됩니다."
+            },
+            {
+                id: 14,
+                category: "문법",
+                question: "다음 빈칸에 들어갈 알맞은 시각적 추측 표현을 고르십시오.",
+                passage: "가: 어제 만든 딸기 케이크인데 한번 드셔 보세요.\n나: 와, 모양도 예쁘고 정말 (      ). 잘 먹겠습니다!",
+                options: ["맛있어 보이네요", "맛있기로 하네요", "맛있을까 하네요", "맛있게 되네요"],
+                answer: 0,
+                hint: "'맛있다' + '-아/어 보이다'의 조합입니다.",
+                explanation: "음식의 겉모습을 보고 맛을 추측할 때는 '맛있어 보이다'를 사용합니다."
+            },
+            {
+                id: 15,
+                category: "문법",
+                question: "다음 대화의 빈칸에 들어갈 알맞은 제안/권유 표현을 고르십시오.",
+                passage: "가: 요즘 업무가 많아서 머리도 아프고 너무 피곤해요.\n나: 주말에는 일을 내려놓고 집에서 푹 (      )?",
+                options: ["쉬는 게 어때요", "쉬기로 했어요", "쉬었을 것 같아요", "쉬는 중이에요"],
+                answer: 0,
+                hint: "상대방에게 어떤 행동을 부드럽게 권유하거나 제안할 때 쓰는 '동사 + -는 게 어때요?'입니다.",
+                explanation: "상대에게 휴식을 권유하는 상황이므로 '쉬는 게 어때요?'가 가장 자연스럽습니다."
+            },
+            {
+                id: 16,
+                category: "문법",
+                question: "다음 빈칸에 들어갈 알맞은 조언 표현을 고르십시오.",
+                passage: "가: 한국어 말하기 실력을 빠르게 늘리고 싶어요.\n나: 한국 언어 교환 친구를 (      )?",
+                options: ["사귀는 게 어때요", "사귀기로 했어요", "사귈까 했어요", "사귄 것 같아요"],
+                answer: 0,
+                hint: "방법이나 해결책을 조언하는 '동사 + -는 게 어때요?'를 활용해 보세요.",
+                explanation: "상대방의 고민에 대한 대안을 제시하는 '사귀는 게 어때요?'가 올바릅니다."
+            },
+            {
+                id: 17,
+                category: "문법",
+                question: "다음 대화의 빈칸에 알맞은 조언 표현을 고르십시오.",
+                passage: "가: 밤에 잠을 잘 못 자서 고민이에요.\n나: 오후 늦게 마시는 커피나 카페인 음료를 (      )?",
+                options: ["줄이는 게 어때요", "줄이기로 했어요", "줄일까 해요", "줄인 것 같아요"],
+                answer: 0,
+                hint: "'줄이다' + '-는 게 어때요?' 결합 형태입니다.",
+                explanation: "카페인 섭취 축소를 제안하고 있으므로 '줄이는 게 어때요?'가 적절합니다."
+            },
+            {
+                id: 18,
+                category: "문법",
+                question: "다음 상황에 가장 적절한 제안 표현을 고르십시오.",
+                passage: "상황: 방 안 공기가 답답하고 더워서 환기하고 싶을 때 친구에게\n\"방 안이 공기가 안 좋은데 (      )?\"",
+                options: ["창문을 여는 게 어때요", "창문을 닫는 게 어때요", "창문을 깨는 게 어때요", "창문을 사는 게 어때요"],
+                answer: 0,
+                hint: "환기를 위해 창문을 열자고 권유하는 표현입니다.",
+                explanation: "답답한 상황 해결을 위해 '창문을 여는 게 어때요?'라고 제안하는 것이 적절합니다."
+            },
+            {
+                id: 19,
+                category: "문법",
+                question: "다음 빈칸에 들어갈 'ㅅ' 불규칙 동사의 올바른 과거형을 고르십시오.",
+                passage: "가: 독감에 걸려서 많이 아팠는데 지금은 좀 어떠세요?\n나: 약을 먹고 잘 쉬어서 이제 완전히 다 (      ).",
+                options: ["나았어요", "낫았어요", "낫었어요", "나았었어요"],
+                answer: 0,
+                hint: "'낫다(to recover)'는 모음 어미 앞에서 받침 'ㅅ'이 탈락하는 'ㅅ' 불규칙 동사입니다.",
+                explanation: "'낫다' + '-았어요' -> 받침 'ㅅ' 탈락으로 '나았어요'가 됩니다."
+            },
+            {
+                id: 20,
+                category: "문법",
+                question: "다음 빈칸에 들어갈 'ㅅ' 불규칙 동사의 올바른 형태를 고르십시오.",
+                passage: "가: 국이 조금 싱거운데 소금을 더 넣을까요?\n나: 네, 소금을 넣고 숟가락으로 잘 (      ) 드세요.",
+                options: ["저어서", "젓아서", "젓어서", "저아서"],
+                answer: 0,
+                hint: "'젓다(to stir)'는 모음 어미 앞에서 'ㅅ'이 탈락하고, 음목적 모음 어미 '-어서'와 결합합니다.",
+                explanation: "'젓다' + '-아서/어서' -> 받침 'ㅅ' 탈락 및 '-어서' 결합으로 '저어서'가 됩니다."
+            },
+            {
+                id: 21,
+                category: "문법",
+                question: "다음 중 어미 '-아/어'와 결합할 때 받침 'ㅅ'이 탈락하지 않는 규칙 동사는 무엇입니까?",
+                passage: "보기: [ 1) 웃다, 2) 낫다, 3) 짓다, 4) 붓다 ]",
+                options: ["웃다", "낫다", "짓다", "붓다"],
+                answer: 0,
+                hint: "'웃다(to smile/laugh)'는 '웃어요'처럼 받침 'ㅅ'이 탈락하지 않는 정규 규칙 동사입니다.",
+                explanation: "'웃다'는 규칙 동사이므로 '웃어요'로 변화하며 'ㅅ'이 유지됩니다. (낫다->나아요, 짓다->지어요, 붓다->부어요)"
+            },
+            {
+                id: 22,
+                category: "문법",
+                question: "다음 대화의 빈칸에 알맞은 과거 행동 추측 표현을 고르십시오.",
+                passage: "가: 테오 씨가 오늘 싱글벙글 웃고 기분이 아주 좋아 보여요.\n나: 네, 아까 시험 성적표를 받았는데 시험을 잘 (      ).",
+                options: ["본 것 같아요", "보는 것 같아요", "볼 것 같아요", "보았을 것 같아요"],
+                answer: 0,
+                hint: "과거에 이미 일어난 사건이나 행동에 대한 추측은 '동사 + -(으)ㄴ 것 같다'를 씁니다.",
+                explanation: "과거에 완료된 행동(시험을 보다)에 관한 추측이므로 '본 것 같아요'가 바른 형태입니다."
+            },
+            {
+                id: 23,
+                category: "문법",
+                question: "다음 빈칸에 들어갈 알맞은 과거 사건 추측 표현을 고르십시오.",
+                passage: "가: 배가 너무 아프고 계속 속이 미식거려요.\n나: 점심에 상한 음식을 (      ). 병원에 가 보세요.",
+                options: ["먹은 것 같아요", "먹는 것 같아요", "먹을 것 같아요", "먹기로 했어요"],
+                answer: 0,
+                hint: "과거에 음식을 먹은 행동에 대해 추측하므로 '동사 + -(으)ㄴ 것 같다'입니다.",
+                explanation: "'먹다' + '-(으)ㄴ 것 같다' -> '먹은 것 같아요'가 맞습니다."
+            },
+            {
+                id: 24,
+                category: "문법",
+                question: "다음 빈칸에 들어갈 불규칙 동사의 알맞은 과거 추측 형태를 고르십시오.",
+                passage: "가: 유진 씨 눈이 많이 빨갛고 부었네요.\n나: 네, 아까 극장에서 슬픈 영화를 보면서 많이 (      ).",
+                options: ["운 것 같아요", "울은 것 같아요", "울는 것 같아요", "울 것 같아요"],
+                answer: 0,
+                hint: "'울다'는 ㄹ 탈락 동사로 관형사형 어미 '-(으)ㄴ' 결합 시 받침 ㄹ이 탈락하고 '운'이 됩니다.",
+                explanation: "'울다' + '-(으)ㄴ 것 같다' -> ㄹ 탈락으로 '운 것 같아요'가 올바른 표준 형태입니다."
+            },
+            {
+                id: 25,
+                category: "문법",
+                question: "다음 대화의 빈칸에 들어갈 알맞은 과거 상태 추측 형태를 고르십시오.",
+                passage: "가: 교실에 가 봤는데 불이 꺼져 있고 아무도 없어요.\n나: 수업이 다 끝나서 모두 집에 (      ).",
+                options: ["간 것 같아요", "가은 것 같아요", "가는 것 같아요", "가기로 했어요"],
+                answer: 0,
+                hint: "'가다' 받침이 없는 동사이므로 받침 'ㄴ'이 붙어 '간 것 같다'가 됩니다.",
+                explanation: "'가다' + '-(으)ㄴ 것 같다' -> '간 것 같아요'가 정답입니다."
+            }
+        ];
+
+        function QuizApp() {
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [selectedAnswers, setSelectedAnswers] = useState({});
+            const [submitted, setSubmitted] = useState({});
+            const [showHint, setShowHint] = useState({});
+            const [isGridOpen, setIsGridOpen] = useState(false);
+
+            const q = unit9Questions[currentIdx];
+
+            const handleSelect = (optionIdx) => {
+                if (submitted[q.id]) return;
+                setSelectedAnswers(prev => ({ ...prev, [q.id]: optionIdx }));
+            };
+
+            const handleSubmit = () => {
+                if (selectedAnswers[q.id] === undefined) return;
+                setSubmitted(prev => ({ ...prev, [q.id]: true }));
+            };
+
+            const toggleHint = () => {
+                setShowHint(prev => ({ ...prev, [q.id]: !prev[q.id] }));
+            };
+
+            const totalAnswered = Object.keys(submitted).length;
+            const correctCount = Object.keys(submitted).filter(
+                qId => selectedAnswers[qId] === unit9Questions.find(item => item.id === Number(qId))?.answer
+            ).length;
+
+            return (
+                <div className="max-w-3xl mx-auto px-4 py-8">
+                    {/* Header Banner */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <span className="bg-rose-100 text-rose-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                    서울대 한국어 2A • 9과 건강한 생활
+                                </span>
+                                <h1 className="text-2xl font-bold text-slate-800 mt-2">9과 형성평가 (25문항)</h1>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button 
+                                    onClick={() => setIsGridOpen(!isGridOpen)}
+                                    className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
+                                >
+                                    <i className="fa-solid fa-grid-2"></i>
+                                    전체 문항 ({totalAnswered}/25)
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Progress Indicator */}
+                        <div className="mt-4">
+                            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                                <span>진행률: {Math.round((totalAnswered / 25) * 100)}%</span>
+                                <span>정답: {correctCount} / {totalAnswered}개</span>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div 
+                                    className="bg-rose-500 h-full transition-all duration-300"
+                                    style={{ width: `${(totalAnswered / 25) * 100}%` }}
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Quick Question Grid Drawer */}
+                    {isGridOpen && (
+                        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 mb-6 transition-all">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-bold text-slate-800">문항 빠른 이동</h3>
+                                <div className="flex items-center gap-3 text-xs">
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-slate-200"></span> 미풀음</span>
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-emerald-500"></span> 정답</span>
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-rose-500"></span> 오답</span>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                                {unit9Questions.map((item, idx) => {
+                                    const isSub = submitted[item.id];
+                                    const isCorr = selectedAnswers[item.id] === item.answer;
+                                    let btnBg = "bg-slate-100 text-slate-700 hover:bg-slate-200";
+
+                                    if (isSub) {
+                                        btnBg = isCorr ? "bg-emerald-500 text-white font-bold" : "bg-rose-500 text-white font-bold";
+                                    } else if (selectedAnswers[item.id] !== undefined) {
+                                        btnBg = "bg-rose-100 text-rose-800 font-bold border border-rose-300";
+                                    }
+
+                                    if (currentIdx === idx) {
+                                        btnBg += " ring-2 ring-rose-500 ring-offset-2";
+                                    }
+
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            onClick={() => { setCurrentIdx(idx); setIsGridOpen(false); }}
+                                            className={`h-10 rounded-xl text-xs transition-all flex items-center justify-center ${btnBg}`}
+                                        >
+                                            {item.id}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Main Question Card */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                <i className="fa-solid fa-heart-pulse text-rose-500"></i>
+                                {q.category}
+                            </span>
+                            <span className="text-sm font-semibold text-slate-400">
+                                문항 {q.id} / 25
+                            </span>
+                        </div>
+
+                        <h2 className="text-lg font-bold text-slate-800 leading-relaxed mb-4">
+                            {q.question}
+                        </h2>
+
+                        {q.passage && (
+                            <div className="bg-slate-50 border-l-4 border-rose-500 p-4 my-4 rounded-r-xl text-sm font-medium text-slate-700 whitespace-pre-line leading-relaxed">
+                                {q.passage}
+                            </div>
+                        )}
+
+                        {/* Options List */}
+                        <div className="space-y-3 mt-6">
+                            {q.options.map((opt, idx) => {
+                                const isSelected = selectedAnswers[q.id] === idx;
+                                const isCorrect = q.answer === idx;
+                                const isSub = submitted[q.id];
+
+                                let borderStyle = "border-slate-200 hover:border-rose-300 hover:bg-slate-50/50";
+                                let badgeBg = "bg-slate-100 text-slate-600";
+
+                                if (isSub) {
+                                    if (isCorrect) {
+                                        borderStyle = "border-emerald-500 bg-emerald-50/60 text-emerald-900 font-semibold";
+                                        badgeBg = "bg-emerald-500 text-white";
+                                    } else if (isSelected) {
+                                        borderStyle = "border-rose-500 bg-rose-50/60 text-rose-900 font-semibold";
+                                        badgeBg = "bg-rose-500 text-white";
+                                    } else {
+                                        borderStyle = "border-slate-200 opacity-50";
+                                    }
+                                } else if (isSelected) {
+                                    borderStyle = "border-rose-500 bg-rose-50/50 text-rose-900 font-semibold";
+                                    badgeBg = "bg-rose-500 text-white";
+                                }
+
+                                return (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleSelect(idx)}
+                                        disabled={isSub}
+                                        className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between ${borderStyle}`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors ${badgeBg}`}>
+                                                {idx + 1}
+                                            </span>
+                                            <span className="text-sm">{opt}</span>
+                                        </div>
+                                        {isSub && isCorrect && (
+                                            <i className="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                                        )}
+                                        {isSub && isSelected && !isCorrect && (
+                                            <i className="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Hint & Grading Buttons */}
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                            <button
+                                onClick={toggleHint}
+                                className="text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5"
+                            >
+                                <i className="fa-solid fa-lightbulb text-amber-500"></i>
+                                힌트 {showHint[q.id] ? "숨기기" : "보기"}
+                            </button>
+
+                            {!submitted[q.id] && (
+                                <button
+                                    onClick={handleSubmit}
+                                    disabled={selectedAnswers[q.id] === undefined}
+                                    className="text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 disabled:opacity-40 px-5 py-2 rounded-xl transition-colors shadow-sm"
+                                >
+                                    정답 채점하기
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Hint Display Box */}
+                        {showHint[q.id] && (
+                            <div className="mt-4 bg-amber-50/80 border border-amber-200 text-amber-900 text-xs p-4 rounded-xl flex items-start gap-2.5">
+                                <i className="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                                <div>
+                                    <span className="font-bold block mb-0.5">도움말 힌트</span>
+                                    {q.hint}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Explanation Box */}
+                        {submitted[q.id] && (
+                            <div className={`mt-4 border p-4 rounded-xl text-xs space-y-1.5 ${
+                                selectedAnswers[q.id] === q.answer 
+                                    ? "bg-emerald-50/80 border-emerald-200 text-emerald-900" 
+                                    : "bg-rose-50/80 border-rose-200 text-rose-900"
+                            }`}>
+                                <div className="flex items-center gap-2 font-bold text-sm">
+                                    <i className={`fa-solid ${selectedAnswers[q.id] === q.answer ? "fa-circle-check text-emerald-600" : "fa-circle-xmark text-rose-600"}`}></i>
+                                    {selectedAnswers[q.id] === q.answer ? "정답입니다!" : "오답입니다!"}
+                                </div>
+                                <p><strong>정답:</strong> {q.answer + 1}번 ({q.options[q.answer]})</p>
+                                <p className="leading-relaxed"><strong>해설:</strong> {q.explanation}</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Page Navigation Footer */}
+                    <div className="flex justify-between items-center">
+                        <button
+                            disabled={currentIdx === 0}
+                            onClick={() => setCurrentIdx(prev => prev - 1)}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 disabled:opacity-40 shadow-sm transition-all"
+                        >
+                            <i className="fa-solid fa-arrow-left"></i> 이전 문제
+                        </button>
+                        <button
+                            disabled={currentIdx === unit9Questions.length - 1}
+                            onClick={() => setCurrentIdx(prev => prev + 1)}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 text-white font-semibold text-sm rounded-xl hover:bg-rose-600 disabled:opacity-40 shadow-sm transition-all"
+                        >
+                            다음 문제 <i className="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    {/* Back to Home */}
+                    <div className="mt-8 text-center">
+                        <a
+                            href="index.html"
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-sky-600 transition-colors"
+                        >
+                            <i className="fa-solid fa-house"></i>
+                            과 목록으로 돌아가기
+                        </a>
+                    </div>
+
+                    {/* Footer */}
+                    <footer className="mt-10 pb-6 text-center text-xs text-slate-400">
+                        &copy; {new Date().getFullYear()} Hyehyun Chun. All rights reserved.
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<QuizApp />);
+    </script>
+</body>
+</html>

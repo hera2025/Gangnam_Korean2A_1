@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서울대 한국어 2A 4과 형성평가 (25문항)</title>
+    <!-- React & Babel CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body { 
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; 
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // 서울대 한국어 2A 4과(쇼핑) 형성평가 25문항 데이터셋
+        const unit4Questions = [
+            {
+                id: 1,
+                category: "어휘 (4과)",
+                question: "다음 설명에 해당하는 신발 부위 관련 어휘를 고르십시오.",
+                passage: "구두나 운동화의 뒷부분 바닥에 붙어 있는 높낮이 부분을 뜻합니다. (예: 이것이 높은 구두를 타면 키가 커 보입니다.)",
+                options: ["굽", "사이즈", "색깔", "길이"],
+                answer: 0,
+                hint: "'굽이 높다', '굽이 낮다' 표현을 생각해 보세요.",
+                explanation: "신발 바닥 뒤쪽의 높낮이 부분을 '굽'이라고 합니다."
+            },
+            {
+                id: 2,
+                category: "어휘 (4과)",
+                question: "다음 빈칸에 들어갈 알맞은 쇼핑 단어를 고르십시오.",
+                passage: "가: 손님, 옷 (      )(이)가 잘 맞으세요?\n나: 아니요, 저한테 조금 작아요. 한 단계 더 큰 걸로 보여 주세요.",
+                options: ["사이즈", "굽", "배송비", "영수증"],
+                answer: 0,
+                hint: "옷이나 신발의 크기(S, M, L 등)를 나타내는 말입니다.",
+                explanation: "옷이나 신발 등의 크기를 나타낼 때는 '사이즈'라고 합니다."
+            },
+            {
+                id: 3,
+                category: "어휘 (4과)",
+                question: "다음 설명에 해당하는 인터넷 쇼핑 관련 용어를 고르십시오.",
+                passage: "인터넷으로 산 물건을 집까지 택배로 가져다줄 때 추가로 내야 하는 운송 비용입니다.",
+                options: ["배송비", "영수증", "장바구니", "상품가"],
+                answer: 0,
+                hint: "배송(택배)에 필요한 비용(비)을 뜻합니다.",
+                explanation: "물품을 배달해 주는 데 들어가는 비용은 '배송비'라고 합니다."
+            },
+            {
+                id: 4,
+                category: "어휘 (4과)",
+                question: "다음 대화의 빈칸에 알맞은 상점 거래 동작 단어를 고르십시오.",
+                passage: "가: 지난주에 산 운동화를 다른 디자인으로 (      )하고 싶어요.\n나: 네, 손님. 영수증을 보여 주시겠어요?",
+                options: ["교환", "할인", "환불", "주문"],
+                answer: 0,
+                hint: "구매한 물건을 다른 상품이나 사이즈로 바꿀 때 쓰는 표현입니다.",
+                explanation: "구매한 상품을 다른 상품으로 바꾸는 행위는 '교환(교환하다)'입니다. (돈으로 돌려받는 것은 '환불')"
+            },
+            {
+                id: 5,
+                category: "어휘 (4과)",
+                question: "다음 설명에 해당하는 구매 증명서 어휘를 고르십시오.",
+                passage: "물건을 사고 돈을 지불한 후 가게에서 받아 보관하는 거래 내역 종이입니다. 교환이나 환불을 할 때 반드시 필요합니다.",
+                options: ["영수증", "장바구니", "초대장", "메뉴판"],
+                answer: 0,
+                hint: "지불 내역이 적힌 종이입니다.",
+                explanation: "물건을 구매했음을 증명해 주는 종이는 '영수증'입니다."
+            },
+            {
+                id: 6,
+                category: "어휘 (4과)",
+                question: "다음 빈칸에 들어갈 알맞은 표현을 고르십시오.",
+                passage: "가: 이 신발 30% (      )(을)를 해서 아주 싸게 샀어요!\n나: 와, 정말 알뜰하게 잘 샀네요.",
+                options: ["할인", "배송", "환불", "교환"],
+                answer: 0,
+                hint: "원래 가격보다 값을 내려서 파는 것을 뜻합니다.",
+                explanation: "가격의 일부를 빼서 싸게 판매하는 것은 '할인'입니다."
+            },
+            {
+                id: 7,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 알맞은 형용사 추측 형태를 고르십시오.",
+                passage: "가: 손님, 이 구두는 어떠세요?\n나: 음, 굽이 좀 (      ). 조금 더 낮은 거로 보여 주세요.",
+                options: ["높은 것 같아요", "높는 것 같아요", "높은 것 있었어요", "높을까 해요"],
+                answer: 0,
+                hint: "형용사의 현재 상태에 대한 추측은 '형용사 + -(으)ㄴ 것 같다'를 사용합니다.",
+                explanation: "'높다'(받침 O) + '-(으)ㄴ 것 같다' -> '높은 것 같아요'가 바릅니다."
+            },
+            {
+                id: 8,
+                category: "문법 (4과)",
+                question: "다음 대화의 빈칸에 들어갈 알맞은 동사 현재 동작 추측 형태를 고르십시오.",
+                passage: "가: 나나 씨가 왜 전화를 안 받지요?\n나: 지금 방에서 (      ). 잠시 후에 다시 전화해 보세요.",
+                options: ["자는 것 같아요", "자은 것 같아요", "잔 것 같아요", "잘 것 같아요"],
+                answer: 0,
+                hint: "동사의 현재 진행 중인 동작 추측은 '동사 + -는 것 같다'를 씁니다.",
+                explanation: "현재 자고 있는 행동을 추측하므로 '자다' + '-는 것 같다' -> '자는 것 같아요'가 정답입니다."
+            },
+            {
+                id: 9,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 알맞은 명사 추측 형태를 고르십시오.",
+                passage: "가: 저기 서 계신 분이 누구예요?\n나: 가방과 서류를 들고 있는 걸 보니까 우리 학교 (      ).",
+                options: ["학생인 것 같아요", "학생는 것 같아요", "학생은 것 같아요", "학생일 것 있었어요"],
+                answer: 0,
+                hint: "현재 상황이나 외양을 보고 명사임을 추측할 때는 '명사 + 인 것 같다'를 씁니다.",
+                explanation: "명사 뒤 현재 추측은 '명사 + 인 것 같다'이므로 '학생인 것 같아요'가 올바릅니다."
+            },
+            {
+                id: 10,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 형용사 '어둡다'(ㅂ 불규칙)의 알맞은 추측 형태를 고르십시오.",
+                passage: "가: 이 스웨터 색깔이 어때요?\n나: 나나 씨한테는 색이 좀 (      ). 밝은색으로 입어 보세요.",
+                options: ["어두운 것 같아요", "어둡은 것 같아요", "어둡는 것 같아요", "어두울 것 있었어요"],
+                answer: 0,
+                hint: "'어둡다'는 ㅂ 불규칙 형용사이므로 모음 어미 앞에서 '어두우-'로 바뀝니다.",
+                explanation: "'어둡다' + '-(으)ㄴ 것 같다' -> ㅂ 불규칙 변화로 '어두운 것 같아요'가 됩니다."
+            },
+            {
+                id: 11,
+                category: "문법 (4과)",
+                question: "다음 'ㄹ' 탈락 동사 '만들다'의 알맞은 현재 추측 형태를 고르십시오.",
+                passage: "가: 옆집에서 맛있는 냄새가 나네요.\n나: 네, 제니 씨가 맛있는 케이크를 (      ).",
+                options: ["만드는 것 같아요", "만들는 것 같아요", "만든 것 같아요", "만들은 것 같아요"],
+                answer: 0,
+                hint: "'만들다'는 '-는 것 같다'와 만날 때 받침 'ㄹ'이 탈락합니다.",
+                explanation: "'만들다' + '-는 것 같다' -> 'ㄹ' 탈락으로 '만드는 것 같아요'가 올바릅니다."
+            },
+            {
+                id: 12,
+                category: "문법 (4과)",
+                question: "다음 두 대상을 비교하는 조사 표현으로 알맞은 것을 고르십시오.",
+                passage: "가: 서울에서 부산이 멀어요, 제주도가 멀어요?\n나: 제주도가 부산(      ) 더 멀어요.",
+                options: ["보다", "처럼", "같이", "하고"],
+                answer: 0,
+                hint: "비교의 기준이 되는 명사 뒤에 붙는 조사 '보다'입니다.",
+                explanation: "비교 대상을 나타내는 조사는 '보다'입니다. (제주도가 부산보다 더 멀어요)"
+            },
+            {
+                id: 13,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 알맞은 비교 표현 문장을 고르십시오.",
+                passage: "가: 무슨 음식을 더 좋아해요?\n나: 저는 피자(      ) 치킨을 훨씬 더 좋아해요.",
+                options: ["보다", "부터", "까지", "이나"],
+                answer: 0,
+                hint: "피자와 치킨을 비교하여 치킨을 더 좋아함을 나타냅니다.",
+                explanation: "기준 명사 뒤에 '보다'가 붙어 '피자보다'가 됩니다."
+            },
+            {
+                id: 14,
+                category: "문법 (4과)",
+                question: "다음 중 비교 조사 '보다'가 올바르게 사용된 문장을 고르십시오.",
+                passage: "",
+                options: [
+                    "운동화가 구두보다 훨씬 편해요.",
+                    "운동화보다 구두가 더 편해요. (구두가 편하지 않음)",
+                    "운동화가 구두를 보다 편해요.",
+                    "운동화보다 구두를 편해요."
+                ],
+                answer: 0,
+                hint: "'A가 B보다 더 ~하다' 구조를 찾아보세요.",
+                explanation: "'운동화가 구두보다 훨씬 편해요'가 비교 문법에 들어맞는 바른 문장입니다."
+            },
+            {
+                id: 15,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 자연스러운 비교 표현 어휘를 고르십시오.",
+                passage: "가: 한라산이 높아요, 남산이 높아요?\n나: 한라산(1,950m)이 남산(265m)보다 훨씬 (      ).",
+                options: ["높아요", "낮아요", "길어요", "멀어요"],
+                answer: 0,
+                hint: "1,950m와 265m의 높이를 비교하는 형용사입니다.",
+                explanation: "높이를 비교하고 있으므로 '높아요'가 올바릅니다."
+            },
+            {
+                id: 16,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 알맞은 과거 명사 수식(관형사형) 형태를 고르십시오.",
+                passage: "가: 어제 (      ) 영화가 어땠어요?\n나: 내용이 조금 슬펐지만 아주 재미있었어요.",
+                options: ["본", "보는", "볼", "보아서"],
+                answer: 0,
+                hint: "과거에 이미 완료한 행동으로 명사를 수식할 때 '동사 + -(으)ㄴ'을 씁니다.",
+                explanation: "'보다'(받침 X) + '-(으)ㄴ' -> '본' (어제 본 영화)이 올바른 과거 수식 형태입니다."
+            },
+            {
+                id: 17,
+                category: "문법 (4과)",
+                question: "다음 'ㄹ' 받침 동사 '만들다'의 알맞은 과거 명사 수식 형태를 고르십시오.",
+                passage: "가: 이 케이크 정말 맛있네요! 어디서 샀어요?\n나: 사지 않고 제가 주말에 직접 (      ) 케이크예요.",
+                options: ["만든", "만들은", "만드는", "만들던"],
+                answer: 0,
+                hint: "'만들다'는 '-(으)ㄴ' 결합 시 받침 'ㄹ'이 탈락하고 'ㄴ'이 붙습니다.",
+                explanation: "'만들다' + '-(으)ㄴ' -> ㄹ 탈락으로 '만든'이 됩니다. (내가 직접 만든 케이크)"
+            },
+            {
+                id: 18,
+                category: "문법 (4과)",
+                question: "다음 'ㄷ' 불규칙 동사 '듣다'의 올바른 과거 수식 형태를 고르십시오.",
+                passage: "가: 아까 안나 씨하고 같이 (      ) 노래 제목이 뭐예요?\n나: K-pop 노래예요. 정말 좋지요?",
+                options: ["들은", "듣은", "듣는", "들었던"],
+                answer: 0,
+                hint: "'듣다'는 모음 어미 '-(으)ㄴ' 앞에서 받침 'ㄷ'이 'ㄹ'로 변합니다.",
+                explanation: "'듣다' + '-(으)ㄴ' -> ㄷ 불규칙으로 '들은'이 됩니다. (같이 들은 노래)"
+            },
+            {
+                id: 19,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 과거 행동 수식 표현으로 알맞은 것을 고르십시오.",
+                passage: "가: 지난 생일에 친구에게 (      ) 선물이 뭐예요?\n나: 예쁜 곰 인형을 받았어요.",
+                options: ["받은", "받는", "받을", "받아서"],
+                answer: 0,
+                hint: "'받다' 어간에 받침이 있으므로 '-은'이 결합합니다.",
+                explanation: "과거에 완료된 동작이므로 '받은' (받은 선물)이 바릅니다."
+            },
+            {
+                id: 20,
+                category: "문법 (4과)",
+                question: "다음 중 과거 관형사형 어미 '-(으)ㄴ'이 잘못 고쳐진 문장을 고르십시오.",
+                passage: "보기: 어제 읽는 책이 재미있었어요. ( ❌ )",
+                options: [
+                    "어제 읽은 책이 재미있었어요.",
+                    "어제 읽을 책이 재미있었어요.",
+                    "어제 읽고 책이 재미있었어요.",
+                    "어제 읽는 책이 재미있었어요."
+                ],
+                answer: 0,
+                hint: "'어제'라는 과거 시제에 맞춰 '읽다'를 과거 관형형 '읽은'으로 바꾼 것을 고르세요.",
+                explanation: "'어제' 읽은 완료된 행동이므로 '어제 읽은 책이 재미있었어요'가 올바른 수정 문장입니다."
+            },
+            {
+                id: 21,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 도구/수단 조사 형태를 고르십시오.",
+                passage: "가: 라면을 먹을 때 스푼을 써요?\n나: 아니요, 보통 젓가락(      ) 라면을 먹어요.",
+                options: ["으로", "로", "에", "에서"],
+                answer: 0,
+                hint: "'젓가락'은 마지막 음절에 받침(ㄱ)이 있습니다.",
+                explanation: "받침이 있는 명사 뒤에는 도구 조사 '으로'가 결합하여 '젓가락으로'가 됩니다."
+            },
+            {
+                id: 22,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 수단/결제 방식 조사 형태를 고르십시오.",
+                passage: "가: 백화점에서 옷을 어떻게 계산했어요?\n나: 신용카드(      ) 계산했어요.",
+                options: ["로", "으로", "에", "에서"],
+                answer: 0,
+                hint: "'카드'는 마지막 글자에 받침이 없습니다.",
+                explanation: "받침이 없는 명사 뒤에는 수단 조사 '로'가 결합하여 '카드로'가 됩니다."
+            },
+            {
+                id: 23,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 이동 수단 조사 형태를 고르십시오.",
+                passage: "가: 오늘 아침에 학교에 어떻게 왔어요?\n나: 날씨가 좋아서 자전거(      ) 왔어요.",
+                options: ["로", "으로", "에서", "에게"],
+                answer: 0,
+                hint: "'자전거'는 받침이 없는 명사입니다.",
+                explanation: "받침 없는 명사 '자전거' 뒤에는 수단 조사 '로'가 연결되어 '자전거로'가 됩니다."
+            },
+            {
+                id: 24,
+                category: "문법 (4과)",
+                question: "다음 빈칸에 들어갈 언어 수단 조사 형태를 고르십시오.",
+                passage: "가: 외국인 친구하고 이야기할 때 무슨 언어를 써요?\n나: 주로 한국어(      ) 대화해요.",
+                options: ["로", "으로", "과", "하고"],
+                answer: 0,
+                hint: "'한국어'는 마지막 글자 '어'에 받침이 없습니다.",
+                explanation: "언어 수단을 나타낼 때 받침 없는 명사 뒤에는 '로'가 붙어 '한국어로'가 올바릅니다."
+            },
+            {
+                id: 25,
+                category: "종합 (4과)",
+                question: "다음 쇼핑 관련 대화의 빈칸 (A)와 (B)에 들어갈 알맞은 짝을 고르십시오.",
+                passage: "가: 지난주에 이 매장에서 (  A  ) 운동화인데요. 사이즈가 좀 작아서 교환하고 싶어요.\n나: 네, 그럼 영수증을 보여 주시면 더 큰 사이즈(  B  ) 교환해 드릴게요.",
+                options: [
+                    "(A) 산 - (B) 로",
+                    "(A) 사는 - (B) 으로",
+                    "(A) 살 - (B) 로",
+                    "(A) 산 - (B) 으로"
+                ],
+                answer: 0,
+                hint: "A: 과거에 구매한 수식어 ('사다' + -(으)ㄴ), B: 변경 수단 및 방향 ('사이즈' + 로/으로)",
+                explanation: "A에는 과거에 구매한 완료형 '산', B에는 받침 없는 명사 '사이즈' 뒤 수단 조사 '로'가 결합한 '(A) 산 - (B) 로'가 정답입니다."
+            }
+        ];
+
+        function QuizApp() {
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [selectedAnswers, setSelectedAnswers] = useState({});
+            const [submitted, setSubmitted] = useState({});
+            const [showHint, setShowHint] = useState({});
+            const [isGridOpen, setIsGridOpen] = useState(false);
+
+            const q = unit4Questions[currentIdx];
+
+            const handleSelect = (optionIdx) => {
+                if (submitted[q.id]) return;
+                setSelectedAnswers(prev => ({ ...prev, [q.id]: optionIdx }));
+            };
+
+            const handleSubmit = () => {
+                if (selectedAnswers[q.id] === undefined) return;
+                setSubmitted(prev => ({ ...prev, [q.id]: true }));
+            };
+
+            const toggleHint = () => {
+                setShowHint(prev => ({ ...prev, [q.id]: !prev[q.id] }));
+            };
+
+            const totalAnswered = Object.keys(submitted).length;
+            const correctCount = Object.keys(submitted).filter(
+                qId => selectedAnswers[qId] === unit4Questions.find(item => item.id === Number(qId))?.answer
+            ).length;
+
+            return (
+                <div className="max-w-3xl mx-auto px-4 py-8">
+                    {/* Header Banner */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                    서울대 한국어 2A • 4과 쇼핑
+                                </span>
+                                <h1 className="text-2xl font-bold text-slate-800 mt-2">4과 형성평가 (25문항)</h1>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button 
+                                    onClick={() => setIsGridOpen(!isGridOpen)}
+                                    className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
+                                >
+                                    <i className="fa-solid fa-grid-2"></i>
+                                    전체 문항 ({totalAnswered}/25)
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Progress Indicator */}
+                        <div className="mt-4">
+                            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                                <span>진행률: {Math.round((totalAnswered / 25) * 100)}%</span>
+                                <span>정답: {correctCount} / {totalAnswered}개</span>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div 
+                                    className="bg-amber-500 h-full transition-all duration-300"
+                                    style={{ width: `${(totalAnswered / 25) * 100}%` }}
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Question Grid Modal/Dropdown */}
+                    {isGridOpen && (
+                        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 mb-6 transition-all">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-bold text-slate-800">문항 빠르게 이동</h3>
+                                <div className="flex items-center gap-3 text-xs">
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-slate-200"></span> 미풀음</span>
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-emerald-500"></span> 정답</span>
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-rose-500"></span> 오답</span>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                                {unit4Questions.map((item, idx) => {
+                                    const isSub = submitted[item.id];
+                                    const isCorr = selectedAnswers[item.id] === item.answer;
+                                    let btnBg = "bg-slate-100 text-slate-700 hover:bg-slate-200";
+
+                                    if (isSub) {
+                                        btnBg = isCorr ? "bg-emerald-500 text-white font-bold" : "bg-rose-500 text-white font-bold";
+                                    } else if (selectedAnswers[item.id] !== undefined) {
+                                        btnBg = "bg-amber-100 text-amber-800 font-bold border border-amber-300";
+                                    }
+
+                                    if (currentIdx === idx) {
+                                        btnBg += " ring-2 ring-amber-500 ring-offset-2";
+                                    }
+
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            onClick={() => { setCurrentIdx(idx); setIsGridOpen(false); }}
+                                            className={`h-10 rounded-xl text-xs transition-all flex items-center justify-center ${btnBg}`}
+                                        >
+                                            {item.id}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Main Question Card */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                <i className="fa-solid fa-bag-shopping text-amber-500"></i>
+                                {q.category}
+                            </span>
+                            <span className="text-sm font-semibold text-slate-400">
+                                문항 {q.id} / 25
+                            </span>
+                        </div>
+
+                        <h2 className="text-lg font-bold text-slate-800 leading-relaxed mb-4">
+                            {q.question}
+                        </h2>
+
+                        {q.passage && (
+                            <div className="bg-slate-50 border-l-4 border-amber-500 p-4 my-4 rounded-r-xl text-sm font-medium text-slate-700 whitespace-pre-line leading-relaxed">
+                                {q.passage}
+                            </div>
+                        )}
+
+                        {/* Options List */}
+                        <div className="space-y-3 mt-6">
+                            {q.options.map((opt, idx) => {
+                                const isSelected = selectedAnswers[q.id] === idx;
+                                const isCorrect = q.answer === idx;
+                                const isSub = submitted[q.id];
+
+                                let borderStyle = "border-slate-200 hover:border-amber-300 hover:bg-slate-50/50";
+                                let badgeBg = "bg-slate-100 text-slate-600";
+
+                                if (isSub) {
+                                    if (isCorrect) {
+                                        borderStyle = "border-emerald-500 bg-emerald-50/60 text-emerald-900 font-semibold";
+                                        badgeBg = "bg-emerald-500 text-white";
+                                    } else if (isSelected) {
+                                        borderStyle = "border-rose-500 bg-rose-50/60 text-rose-900 font-semibold";
+                                        badgeBg = "bg-rose-500 text-white";
+                                    } else {
+                                        borderStyle = "border-slate-200 opacity-50";
+                                    }
+                                } else if (isSelected) {
+                                    borderStyle = "border-amber-500 bg-amber-50/50 text-amber-900 font-semibold";
+                                    badgeBg = "bg-amber-500 text-white";
+                                }
+
+                                return (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleSelect(idx)}
+                                        disabled={isSub}
+                                        className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between ${borderStyle}`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors ${badgeBg}`}>
+                                                {idx + 1}
+                                            </span>
+                                            <span className="text-sm">{opt}</span>
+                                        </div>
+                                        {isSub && isCorrect && (
+                                            <i className="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                                        )}
+                                        {isSub && isSelected && !isCorrect && (
+                                            <i className="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Hint & Grading Action Buttons */}
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                            <button
+                                onClick={toggleHint}
+                                className="text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5"
+                            >
+                                <i className="fa-solid fa-lightbulb text-amber-500"></i>
+                                힌트 {showHint[q.id] ? "숨기기" : "보기"}
+                            </button>
+
+                            {!submitted[q.id] && (
+                                <button
+                                    onClick={handleSubmit}
+                                    disabled={selectedAnswers[q.id] === undefined}
+                                    className="text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 disabled:opacity-40 px-5 py-2 rounded-xl transition-colors shadow-sm"
+                                >
+                                    정답 채점하기
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Hint Box */}
+                        {showHint[q.id] && (
+                            <div className="mt-4 bg-amber-50/80 border border-amber-200 text-amber-900 text-xs p-4 rounded-xl flex items-start gap-2.5">
+                                <i className="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                                <div>
+                                    <span className="font-bold block mb-0.5">도움말 힌트</span>
+                                    {q.hint}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Explanation Box */}
+                        {submitted[q.id] && (
+                            <div className={`mt-4 border p-4 rounded-xl text-xs space-y-1.5 ${
+                                selectedAnswers[q.id] === q.answer 
+                                    ? "bg-emerald-50/80 border-emerald-200 text-emerald-900" 
+                                    : "bg-rose-50/80 border-rose-200 text-rose-900"
+                            }`}>
+                                <div className="flex items-center gap-2 font-bold text-sm">
+                                    <i className={`fa-solid ${selectedAnswers[q.id] === q.answer ? "fa-circle-check text-emerald-600" : "fa-circle-xmark text-rose-600"}`}></i>
+                                    {selectedAnswers[q.id] === q.answer ? "정답입니다!" : "오답입니다!"}
+                                </div>
+                                <p><strong>정답:</strong> {q.answer + 1}번 ({q.options[q.answer]})</p>
+                                <p className="leading-relaxed"><strong>해설:</strong> {q.explanation}</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Navigation Bar */}
+                    <div className="flex justify-between items-center">
+                        <button
+                            disabled={currentIdx === 0}
+                            onClick={() => setCurrentIdx(prev => prev - 1)}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 disabled:opacity-40 shadow-sm transition-all"
+                        >
+                            <i className="fa-solid fa-arrow-left"></i> 이전 문제
+                        </button>
+                        <button
+                            disabled={currentIdx === unit4Questions.length - 1}
+                            onClick={() => setCurrentIdx(prev => prev + 1)}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-white font-semibold text-sm rounded-xl hover:bg-amber-600 disabled:opacity-40 shadow-sm transition-all"
+                        >
+                            다음 문제 <i className="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    {/* Back to Home */}
+                    <div className="mt-8 text-center">
+                        <a
+                            href="index.html"
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-sky-600 transition-colors"
+                        >
+                            <i className="fa-solid fa-house"></i>
+                            과 목록으로 돌아가기
+                        </a>
+                    </div>
+
+                    {/* Footer */}
+                    <footer className="mt-10 pb-6 text-center text-xs text-slate-400">
+                        &copy; {new Date().getFullYear()} Hyehyun Chun. All rights reserved.
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<QuizApp />);
+    </script>
+</body>
+</html>

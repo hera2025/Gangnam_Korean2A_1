@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서울대 한국어 2A 6과 형성평가 (25문항)</title>
+    <!-- React & Babel CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body { 
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; 
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // 서울대 한국어 2A 6과(하루 일과) 형성평가 25문항 데이터셋
+        const unit6Questions = [
+            {
+                id: 1,
+                category: "어휘 (6과)",
+                question: "다음 가전제품을 사용하는 동작 표현으로 가장 알맞은 동사를 고르십시오.",
+                passage: "보기: [ 세탁기 (  ?  ) / 청소기 (  ?  ) ]",
+                options: ["돌리다", "버리다", "닦다", "씻다"],
+                answer: 0,
+                hint: "'기계를 작동시켜 일하게 만들다'의 의미를 가진 동사입니다.",
+                explanation: "'세탁기'나 '청소기' 같은 가전제품을 작동할 때는 동사 '돌리다'를 써서 '세탁기를 돌리다', '청소기를 돌리다'라고 합니다."
+            },
+            {
+                id: 2,
+                category: "어휘 (6과)",
+                question: "다음 설명에 해당하는 집안일 어휘로 알맞은 것을 고르십시오.",
+                passage: "식사 후에 더러워진 접시나 그릇, 수저 등을 물과 세제로 깨끗이 씻는 일입니다.",
+                options: ["설거지", "빨래", "정리", "환기"],
+                answer: 0,
+                hint: "'그릇을 씻다'와 같은 의미의 집안일 명사입니다.",
+                explanation: "식사 후 그릇이나 식기를 씻는 집안일은 '설거지(설거지하다 / 설거지를 하다)'입니다."
+            },
+            {
+                id: 3,
+                category: "어휘 (6과)",
+                question: "다음 대화의 빈칸에 들어갈 알맞은 집안일 동작 단어를 고르십시오.",
+                passage: "가: 우리 아파트는 월요일과 목요일에 쓰레기를 (      ) 수 있어요.\n나: 아, 그래요? 그럼 오늘 밤에 지정된 장소에 내놓을게요.",
+                options: ["버릴", "돌릴", "닦을", "지울"],
+                answer: 0,
+                hint: "더 이상 필요 없는 물건이나 오물을 처분하는 동사는 '버리다'입니다.",
+                explanation: "'쓰레기' 뒤에는 동사 '버리다'가 어울려 '쓰레기를 버리다'가 올바른 표현입니다."
+            },
+            {
+                id: 4,
+                category: "어휘 (6과)",
+                question: "다음 설명에 해당하는 하루 일과 어휘로 알맞은 것을 고르십시오.",
+                passage: "외출 후 집에 돌아와 얼굴에 바른 화장품을 세안제로 깨끗하게 닦아 내는 행동입니다.",
+                options: ["화장을 지우다", "머리를 감다", "낮잠을 자다", "통화를 하다"],
+                answer: 0,
+                hint: "'화장을 하다'의 반대 표현으로, 화장을 없애는 동작입니다.",
+                explanation: "얼굴의 화장을 닦아 없애는 행위는 '화장을 지우다'라고 표현합니다."
+            },
+            {
+                id: 5,
+                category: "어휘 (6과)",
+                question: "다음 대화의 빈칸에 들어갈 알맞은 학습 일과 단어를 고르십시오.",
+                passage: "가: 나나 씨, 벌써 자려고요?\n나: 아니요, 내일 수업 시간에 배울 내용을 미리 (      ) 고 있어요.",
+                options: ["예습하", "복습하", "통화하", "정리하"],
+                answer: 0,
+                hint: "앞으로 공부할 내용을 '미리' 읽거나 공부하는 일입니다.",
+                explanation: "다음 수업 내용을 미리 공부하는 것은 '예습하다'입니다. (지나간 내용을 다시 보는 것은 '복습하다')"
+            },
+            {
+                id: 6,
+                category: "어휘 (6과)",
+                question: "다음 빈칸에 들어갈 알맞은 샴푸 사용 동작 표현을 고르십시오.",
+                passage: "가: 따뜻한 물로 샤워하고 (      )(으)니까 아주 시원하고 기분이 좋네요.\n나: 맞아요. 이 샴푸 향기도 정말 좋지요?",
+                options: ["머리를 감고", "머리를 닦고", "머리를 지우고", "머리를 버리고"],
+                answer: 0,
+                hint: "샴푸나 비누로 두피와 머리카락을 씻는 행위는 '머리를 감다'입니다.",
+                explanation: "머리카락을 씻을 때는 '머리를 감다' 표현을 씁니다."
+            },
+            {
+                id: 7,
+                category: "문법 (6과)",
+                question: "다음 빈칸에 들어갈 알맞은 규칙/반복 조사 형태를 고르십시오.",
+                passage: "가: 안나 씨는 언제 집안 대청소를 해요?\n나: 저는 평일에는 바빠서 토요일(      ) 청소를 해요.",
+                options: ["마다", "부터", "까지", "에게"],
+                answer: 0,
+                hint: "'빠짐없이 매번 반복됨'을 나타내는 조사 '마다'입니다.",
+                explanation: "토요일이 올 때마다 반복해서 청소하므로 '토요일마다'가 올바릅니다."
+            },
+            {
+                id: 8,
+                category: "문법 (6과)",
+                question: "다음 빈칸에 들어갈 알맞은 명사 반복 조사 형태를 고르십시오.",
+                passage: "가: 사람들의 생김새나 생각이 모두 똑같나요?\n나: 아니요, 사람(      ) 성격과 취미가 다 달라요.",
+                options: ["마다", "이나", "하고", "에서"],
+                answer: 0,
+                hint: "개별 대상 하나하나 차이가 있거나 빠짐없이 적용될 때 쓰는 조사입니다.",
+                explanation: "'사람마다'는 '각 사람 개개인 전부'라는 뜻으로, '사람마다 다릅니다'로 쓰입니다."
+            },
+            {
+                id: 9,
+                category: "문법 (6과)",
+                question: "다음 대화의 빈칸에 들어갈 알맞은 시간 간격 표현을 고르십시오.",
+                passage: "가: 지하철이 자주 오나요?\n나: 네, 출퇴근 시간에는 3분(      ) 한 대씩 와요.",
+                options: ["마다", "동안", "전에", "후에"],
+                answer: 0,
+                hint: "3분 간격으로 주기적으로 반복됨을 나타냅니다.",
+                explanation: "시간 단위 명사 뒤에 붙어 일정 간격의 반복을 뜻하는 조사는 '마다(3분마다)'입니다."
+            },
+            {
+                id: 10,
+                category: "문법 (6과)",
+                question: "다음 보기의 '매일'과 의미가 같은 '명사 + 마다' 표현을 고르십시오.",
+                passage: "보기: [ 저는 매일 아침 샤워를 합니다. ]",
+                options: ["날마다", "달마다", "해마다", "주마다"],
+                answer: 0,
+                hint: "'날(Day) + 마다' = 매일",
+                explanation: "'매일'은 순우리말 명사 '날' 뒤에 '마다'가 붙은 '날마다'와 같은 의미입니다."
+            },
+            {
+                id: 11,
+                category: "문법 (6과)",
+                question: "다음 밑줄 친 부분 중 문법적 오류가 있는 문장을 고르십시오.",
+                passage: "",
+                options: [
+                    "저는 쉬는 시간마다 커피를 마셔요.",
+                    "나라마다 문화와 습관이 달라요.",
+                    "아침마다 운동을 하지 않으려고 해요.",
+                    "저는 매일마다 운동장을 뛰어요. ( ❌ )"
+                ],
+                answer: 3,
+                hint: "'매일'과 '마다'는 의미가 중복되므로 함께 쓰지 않습니다.",
+                explanation: "'매일' 자체가 '날마다'라는 뜻이므로 '매일마다'는 중복 표현 오류입니다. '매일' 또는 '날마다'로 고쳐야 합니다."
+            },
+            {
+                id: 12,
+                category: "문법 (6과)",
+                question: "다음 대화의 빈칸에 들어갈 화자의 행동 약속/의지 표현을 고르십시오.",
+                passage: "가: 공항에 도착하면 꼭 연락해 주세요.\n나: 네, 도착하자마자 바로 전화(      ).",
+                options: ["할게요", "하겠어요만", "했는데요", "하는 중이에요"],
+                answer: 0,
+                hint: "상대방과의 대화 상황에서 자발적인 약속이나 의지를 나타내는 '동사 + -(으)ㄹ게요'입니다.",
+                explanation: "상대방의 요청에 반응하여 행동을 약속할 때는 '-(으)ㄹ게요'를 사용하므로 '전화할게요'가 바릅니다."
+            },
+            {
+                id: 13,
+                category: "문법 (6과)",
+                question: "다음 빈칸에 들어갈 'ㄹ' 받침 동사의 알맞은 약속 어미 Forms를 고르십시오.",
+                passage: "가: 오늘 방 청소는 누가 할 거예요?\n나: 제가 방 바닥을 닦고 청소기를 (      ).",
+                options: ["돌릴게요", "돌릴거예요", "돌리겠어요", "돌리고 있어요"],
+                answer: 0,
+                hint: "'돌리다'(받침 X) + '-ㄹ게요' -> '돌릴게요'",
+                explanation: "청소기를 돌리겠다는 자발적 약속/의지 표현으로 '돌릴게요'가 올바릅니다."
+            },
+            {
+                id: 14,
+                category: "문법 (6과)",
+                question: "다음 'ㄹ' 받침 불규칙 동사 '만들다'의 알맞은 의지 표명 형태를 고르십시오.",
+                passage: "가: 자밀라 씨 생일에 케이크를 준비했나요?\n나: 아니요, 제가 직접 맛있는 케이크를 (      ). 걱정 마세요.",
+                options: ["만들게요", "만들으게요", "만드는게요", "만들었어요"],
+                answer: 0,
+                hint: "'만들다'는 'ㄹ' 받침 동사이므로 '-(으)ㄹ게요' 결합 시 받침 'ㄹ'이 합쳐져 유지됩니다.",
+                explanation: "'만들다' + '-(으)ㄹ게요' -> '만들게요'가 올바른 결합 형태입니다."
+            },
+            {
+                id: 15,
+                category: "문법 (6과)",
+                question: "다음 역할 분담 대화의 빈칸 (A)와 (B)에 들어갈 알맞은 짝을 고르십시오.",
+                passage: "가: 제가 설거지를 (  A  ).\n나: 좋아요. 그럼 제가 식탁을 (  B  ).",
+                options: [
+                    "(A) 할게요 - (B) 닦을게요",
+                    "(A) 하면 돼요 - (B) 닦았어요",
+                    "(A) 하는데요 - (B) 닦는 게 어때요",
+                    "(A) 할 거예요 - (B) 닦아 보았어요"
+                ],
+                answer: 0,
+                hint: "두 화자가 서로의 역할을 자발적으로 약속하여 나누는 '-(으)ㄹ게요' 상호 응답입니다.",
+                explanation: "서로 역할을 의지하여 맡겠다는 약속이므로 (A) '할게요', (B) '닦을게요'가 정답입니다."
+            },
+            {
+                id: 16,
+                category: "문법 (6과)",
+                question: "다음 빈칸에 들어갈 순서/선후 관계 문법 형태를 고르십시오.",
+                passage: "가: 위생을 위해 식사하기 직전에 뭘 해야 돼요?\n나: 밥을 (      ) 반드시 비누로 손을 씻어야 해요.",
+                options: ["먹기 전에", "먹은 후에", "먹고 나서", "먹으려고"],
+                answer: 0,
+                hint: "어떤 행동이 일어나기 전의 순서를 나타내는 '동사 + -기 전에'입니다.",
+                explanation: "식사라는 행동보다 '손 씻기'가 먼저 일어냐야 하므로 '밥을 먹기 전에'가 올바릅니다."
+            },
+            {
+                id: 17,
+                category: "문법 (6과)",
+                question: "다음 요리 순서 설명의 빈칸에 들어갈 알맞은 표현을 고르십시오.",
+                passage: "가: 라면을 끓일 때 면을 언제 넣어요?\n나: 라면 면을 (      ) 먼저 물을 끓여야 해요.",
+                options: ["넣기 전에", "넣은 후에", "넣고 나서", "넣으니까"],
+                answer: 0,
+                hint: "면을 넣는 동작보다 물 끓이는 동작이 선행되어야 함을 뜻합니다.",
+                explanation: "면을 넣기에 앞서 물을 먼저 끓여야 하므로 '넣기 전에'가 맞습니다."
+            },
+            {
+                id: 18,
+                category: "문법 (6과)",
+                question: "다음 상황 대화의 빈칸에 들어갈 알맞은 안내 표현을 고르십시오.",
+                passage: "가: 버스에서 내릴 때 어떻게 해야 돼요?\n나: 버스에서 (      ) 미리 하차 벨을 누르세요.",
+                options: ["내리기 전에", "내린 후에", "내리고 나서", "내리면"],
+                answer: 0,
+                hint: "내리는 동작이 이루어지기 '전'에 하차 벨을 누르라는 안내입니다.",
+                explanation: "하차 행동 직전에 해야 할 일이므로 '내리기 전에'가 올바릅니다."
+            },
+            {
+                id: 19,
+                category: "문법 (6과)",
+                question: "다음 빈칸에 들어갈 알맞은 과거 사실 이전 단계 표현을 고르십시오.",
+                passage: "가: 한국 생활이 어떠세요?\n나: 한국에 (      ) 무슨 일을 했는지 기억이 잘 안 나네요.",
+                options: ["오기 전에", "온 후에", "오고 나서", "오니까"],
+                answer: 0,
+                hint: "한국 입국 시점보다 앞선 시기를 지칭합니다.",
+                explanation: "한국에 오기 전의 시점을 나타내므로 '오기 전에'가 정답입니다."
+            },
+            {
+                id: 20,
+                category: "문법 (6과)",
+                question: "다음 중 '-기 전에'의 활용 형태가 어색한 문장을 고르십시오.",
+                passage: "",
+                options: [
+                    "외출하기 전에 문을 잠갔어요.",
+                    "잠을 자기 전에 휴대폰을 봐요.",
+                    "집에 들어가기 전에 신발을 벗어요.",
+                    "밥을 먹은 기 전에 손을 씻어요. ( ❌ )"
+                ],
+                answer: 3,
+                hint: "'-기 전에'는 동사 어간에 과거형 어미('-았/었-')나 관형형('-은') 없이 기본 어간에 바로 결합합니다.",
+                explanation: "동사 어간 '먹-' 뒤에 바로 '-기 전에'가 붙어야 하므로 '먹기 전에'라고 수정해야 합니다."
+            },
+            {
+                id: 21,
+                category: "문법 (6과)",
+                question: "다음 빈칸에 들어갈 완료 후 진행(선후) 표현을 고르십시오.",
+                passage: "가: 방 청소를 어떻게 진행할까요?\n나: 청소기를 (      ) 누더기로 방을 닦으세요.",
+                options: ["돌린 후에", "돌리기 전에", "돌리려고", "돌리니까"],
+                answer: 0,
+                hint: "청소기 돌리는 작업이 완료된 후 후속 작업을 지시하는 '동사 + -(으)ㄴ 후에'입니다.",
+                explanation: "선행 동작 완결 후 다음 동작을 지시하므로 '돌린 후에'가 가장 자연스럽습니다."
+            },
+            {
+                id: 22,
+                category: "문법 (6과)",
+                question: "다음 빈칸에 들어갈 알맞은 완료 후 진행 형태를 고르십시오.",
+                passage: "가: 오늘 저녁에 영화 보러 갈까요?\n나: 네, 수업이 다 (      ) 교문 앞에서 만나요.",
+                options: ["끝난 후에", "끝나기 전에", "끝나려고", "끝나니까"],
+                answer: 0,
+                hint: "수업 종료가 완결된 후 약속을 이행하는 관계입니다.",
+                explanation: "수업이 마쳐진 후 만나는 것이므로 '끝난 후에'가 정답입니다."
+            },
+            {
+                id: 23,
+                category: "문법 (6과)",
+                question: "다음 'ㄹ' 받침 탈락 동사 '만들다'의 올바른 '-(으)ㄴ 후에' 활용 형태를 고르십시오.",
+                passage: "가: 음식이 아주 맛있네요!\n나: 고맙습니다. 요리를 (      ) 바로 손님에게 대접했어요.",
+                options: ["만든 후에", "만들은 후에", "만들기 전에", "만들고 난 후에"],
+                answer: 0,
+                hint: "'만들다'는 '-(으)ㄴ' 어미와 만날 때 받침 'ㄹ'이 탈락하고 'ㄴ'이 붙습니다.",
+                explanation: "'만들다' + '-(으)ㄴ 후에' -> 'ㄹ' 탈락으로 '만든 후에'가 올바른 결합 형태입니다."
+            },
+            {
+                id: 24,
+                category: "문법 (6과)",
+                question: "다음 대화의 빈칸에 알맞은 과거 완료 시점 표현을 고르십시오.",
+                passage: "가: 한국어 공부를 언제 시작했어요?\n나: 대학교를 (      ) 한국에 와서 처음 배웠어요.",
+                options: ["졸업한 후에", "졸업하기 전에", "졸업하려고", "졸업하니까"],
+                answer: 0,
+                hint: "대학 졸업 사건이 완료된 이후의 시점을 나타냅니다.",
+                explanation: "졸업을 마친 후 한국에 온 순서이므로 '졸업한 후에'가 올바릅니다."
+            },
+            {
+                id: 25,
+                category: "종합 (6과)",
+                question: "다음 가사 분담 대화의 빈칸 (A)와 (B)에 들어갈 알맞은 짝을 고르십시오.",
+                passage: "가: 식사가 끝나고 (  A  ) 그릇을 (  B  ).\n나: 고마워요. 그럼 제가 쓰레기를 버릴게요.",
+                options: [
+                    "(A) 밥을 먹은 후에 - (B) 씻을게요",
+                    "(A) 밥을 먹기 전에 - (B) 씻었어요",
+                    "(A) 밥을 먹으려고 - (B) 씻으면 돼요",
+                    "(A) 밥을 먹어서 - (B) 씻는 편이에요"
+                ],
+                answer: 0,
+                hint: "A: 식사 완료 후 시점('-(으)ㄴ 후에'), B: 자신이 설거지를 맡겠다는 약속('-(으)ㄹ게요')",
+                explanation: "A에는 식사 완결 시점을 뜻하는 '먹은 후에', B에는 자신의 가사 분담 약속인 '씻을게요'가 가장 바른 조합입니다."
+            }
+        ];
+
+        function QuizApp() {
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [selectedAnswers, setSelectedAnswers] = useState({});
+            const [submitted, setSubmitted] = useState({});
+            const [showHint, setShowHint] = useState({});
+            const [isGridOpen, setIsGridOpen] = useState(false);
+
+            const q = unit6Questions[currentIdx];
+
+            const handleSelect = (optionIdx) => {
+                if (submitted[q.id]) return;
+                setSelectedAnswers(prev => ({ ...prev, [q.id]: optionIdx }));
+            };
+
+            const handleSubmit = () => {
+                if (selectedAnswers[q.id] === undefined) return;
+                setSubmitted(prev => ({ ...prev, [q.id]: true }));
+            };
+
+            const toggleHint = () => {
+                setShowHint(prev => ({ ...prev, [q.id]: !prev[q.id] }));
+            };
+
+            const totalAnswered = Object.keys(submitted).length;
+            const correctCount = Object.keys(submitted).filter(
+                qId => selectedAnswers[qId] === unit6Questions.find(item => item.id === Number(qId))?.answer
+            ).length;
+
+            return (
+                <div className="max-w-3xl mx-auto px-4 py-8">
+                    {/* Header Banner */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <span className="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                    서울대 한국어 2A • 6과 하루 일과
+                                </span>
+                                <h1 className="text-2xl font-bold text-slate-800 mt-2">6과 형성평가 (25문항)</h1>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button 
+                                    onClick={() => setIsGridOpen(!isGridOpen)}
+                                    className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
+                                >
+                                    <i className="fa-solid fa-grid-2"></i>
+                                    전체 문항 ({totalAnswered}/25)
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Progress Indicator */}
+                        <div className="mt-4">
+                            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                                <span>진행률: {Math.round((totalAnswered / 25) * 100)}%</span>
+                                <span>정답: {correctCount} / {totalAnswered}개</span>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div 
+                                    className="bg-blue-600 h-full transition-all duration-300"
+                                    style={{ width: `${(totalAnswered / 25) * 100}%` }}
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Question Grid Modal/Dropdown */}
+                    {isGridOpen && (
+                        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 mb-6 transition-all">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-bold text-slate-800">문항 빠르게 이동</h3>
+                                <div className="flex items-center gap-3 text-xs">
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-slate-200"></span> 미풀음</span>
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-emerald-500"></span> 정답</span>
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-rose-500"></span> 오답</span>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                                {unit6Questions.map((item, idx) => {
+                                    const isSub = submitted[item.id];
+                                    const isCorr = selectedAnswers[item.id] === item.answer;
+                                    let btnBg = "bg-slate-100 text-slate-700 hover:bg-slate-200";
+
+                                    if (isSub) {
+                                        btnBg = isCorr ? "bg-emerald-500 text-white font-bold" : "bg-rose-500 text-white font-bold";
+                                    } else if (selectedAnswers[item.id] !== undefined) {
+                                        btnBg = "bg-blue-100 text-blue-800 font-bold border border-blue-300";
+                                    }
+
+                                    if (currentIdx === idx) {
+                                        btnBg += " ring-2 ring-blue-600 ring-offset-2";
+                                    }
+
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            onClick={() => { setCurrentIdx(idx); setIsGridOpen(false); }}
+                                            className={`h-10 rounded-xl text-xs transition-all flex items-center justify-center ${btnBg}`}
+                                        >
+                                            {item.id}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Main Question Card */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                <i className="fa-solid fa-clock text-blue-500"></i>
+                                {q.category}
+                            </span>
+                            <span className="text-sm font-semibold text-slate-400">
+                                문항 {q.id} / 25
+                            </span>
+                        </div>
+
+                        <h2 className="text-lg font-bold text-slate-800 leading-relaxed mb-4">
+                            {q.question}
+                        </h2>
+
+                        {q.passage && (
+                            <div className="bg-slate-50 border-l-4 border-blue-500 p-4 my-4 rounded-r-xl text-sm font-medium text-slate-700 whitespace-pre-line leading-relaxed">
+                                {q.passage}
+                            </div>
+                        )}
+
+                        {/* Options List */}
+                        <div className="space-y-3 mt-6">
+                            {q.options.map((opt, idx) => {
+                                const isSelected = selectedAnswers[q.id] === idx;
+                                const isCorrect = q.answer === idx;
+                                const isSub = submitted[q.id];
+
+                                let borderStyle = "border-slate-200 hover:border-blue-300 hover:bg-slate-50/50";
+                                let badgeBg = "bg-slate-100 text-slate-600";
+
+                                if (isSub) {
+                                    if (isCorrect) {
+                                        borderStyle = "border-emerald-500 bg-emerald-50/60 text-emerald-900 font-semibold";
+                                        badgeBg = "bg-emerald-500 text-white";
+                                    } else if (isSelected) {
+                                        borderStyle = "border-rose-500 bg-rose-50/60 text-rose-900 font-semibold";
+                                        badgeBg = "bg-rose-500 text-white";
+                                    } else {
+                                        borderStyle = "border-slate-200 opacity-50";
+                                    }
+                                } else if (isSelected) {
+                                    borderStyle = "border-blue-600 bg-blue-50/50 text-blue-900 font-semibold";
+                                    badgeBg = "bg-blue-600 text-white";
+                                }
+
+                                return (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleSelect(idx)}
+                                        disabled={isSub}
+                                        className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between ${borderStyle}`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors ${badgeBg}`}>
+                                                {idx + 1}
+                                            </span>
+                                            <span className="text-sm">{opt}</span>
+                                        </div>
+                                        {isSub && isCorrect && (
+                                            <i className="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                                        )}
+                                        {isSub && isSelected && !isCorrect && (
+                                            <i className="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Hint & Grading Action Buttons */}
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                            <button
+                                onClick={toggleHint}
+                                className="text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5"
+                            >
+                                <i className="fa-solid fa-lightbulb text-amber-500"></i>
+                                힌트 {showHint[q.id] ? "숨기기" : "보기"}
+                            </button>
+
+                            {!submitted[q.id] && (
+                                <button
+                                    onClick={handleSubmit}
+                                    disabled={selectedAnswers[q.id] === undefined}
+                                    className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-40 px-5 py-2 rounded-xl transition-colors shadow-sm"
+                                >
+                                    정답 채점하기
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Hint Box */}
+                        {showHint[q.id] && (
+                            <div className="mt-4 bg-amber-50/80 border border-amber-200 text-amber-900 text-xs p-4 rounded-xl flex items-start gap-2.5">
+                                <i className="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                                <div>
+                                    <span className="font-bold block mb-0.5">도움말 힌트</span>
+                                    {q.hint}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Explanation Box */}
+                        {submitted[q.id] && (
+                            <div className={`mt-4 border p-4 rounded-xl text-xs space-y-1.5 ${
+                                selectedAnswers[q.id] === q.answer 
+                                    ? "bg-emerald-50/80 border-emerald-200 text-emerald-900" 
+                                    : "bg-rose-50/80 border-rose-200 text-rose-900"
+                            }`}>
+                                <div className="flex items-center gap-2 font-bold text-sm">
+                                    <i className={`fa-solid ${selectedAnswers[q.id] === q.answer ? "fa-circle-check text-emerald-600" : "fa-circle-xmark text-rose-600"}`}></i>
+                                    {selectedAnswers[q.id] === q.answer ? "정답입니다!" : "오답입니다!"}
+                                </div>
+                                <p><strong>정답:</strong> {q.answer + 1}번 ({q.options[q.answer]})</p>
+                                <p className="leading-relaxed"><strong>해설:</strong> {q.explanation}</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Navigation Bar */}
+                    <div className="flex justify-between items-center">
+                        <button
+                            disabled={currentIdx === 0}
+                            onClick={() => setCurrentIdx(prev => prev - 1)}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 disabled:opacity-40 shadow-sm transition-all"
+                        >
+                            <i className="fa-solid fa-arrow-left"></i> 이전 문제
+                        </button>
+                        <button
+                            disabled={currentIdx === unit6Questions.length - 1}
+                            onClick={() => setCurrentIdx(prev => prev + 1)}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold text-sm rounded-xl hover:bg-blue-700 disabled:opacity-40 shadow-sm transition-all"
+                        >
+                            다음 문제 <i className="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    {/* Back to Home */}
+                    <div className="mt-8 text-center">
+                        <a
+                            href="index.html"
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-sky-600 transition-colors"
+                        >
+                            <i className="fa-solid fa-house"></i>
+                            과 목록으로 돌아가기
+                        </a>
+                    </div>
+
+                    {/* Footer */}
+                    <footer className="mt-10 pb-6 text-center text-xs text-slate-400">
+                        &copy; {new Date().getFullYear()} Hyehyun Chun. All rights reserved.
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<QuizApp />);
+    </script>
+</body>
+</html>

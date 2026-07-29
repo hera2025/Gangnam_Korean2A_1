@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서울대 한국어 2A 7과 형성평가 (25문항)</title>
+    <!-- React & Babel CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body { 
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; 
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // 서울대 한국어 2A 7과(길 찾기) 형성평가 25문항 데이터셋
+        const unit7Questions = [
+            {
+                id: 1,
+                category: "어휘 (7과)",
+                question: "다음 설명에 해당하는 교통 시설 어휘를 고르십시오.",
+                passage: "차도를 안전하게 건널 수 있도록 도로 위에 높게 만들어 놓은 다리 형태의 길입니다.",
+                options: ["육교", "지하도", "횡단보도", "신호등"],
+                answer: 0,
+                hint: "도로 '위'에 설치된 다리 구조물입니다.",
+                explanation: "도로 위로 올려 만들어 사람이 건너다닐 수 있게 한 다리는 '육교'입니다. (땅 아래는 '지하도')"
+            },
+            {
+                id: 2,
+                category: "어휘 (7과)",
+                question: "다음 설명에 해당하는 교차로 어휘를 고르십시오.",
+                passage: "두 개의 도로가 서로 가로질러 만나 네 갈래로 길 연결이 이루어지는 장소입니다.",
+                options: ["사거리", "횡단보도", "신호등", "지하도"],
+                answer: 0,
+                hint: "네(4) 개의 도로 갈래가 만나는 교차로입니다.",
+                explanation: "네 갈래 길을 뜻하는 표현은 '사거리(네거리)'입니다."
+            },
+            {
+                id: 3,
+                category: "어휘 (7과)",
+                question: "다음 설명에 알맞은 방향 이동 어휘를 고르십시오.",
+                passage: "차가 가던 방향에서 오른쪽 길로 방향을 바꾸어 돌아가는 동작입니다.",
+                options: ["우회전하다", "좌회전하다", "직진하다", "유턴하다"],
+                answer: 0,
+                hint: "오른쪽 = 우(右), 회전 = 돌다",
+                explanation: "오른쪽으로 길을 돌아가는 것은 '우회전하다'입니다. (왼쪽은 '좌회전하다', U자 변경은 '유턴하다')"
+            },
+            {
+                id: 4,
+                category: "어휘 (7과)",
+                question: "다음 빈칸에 들어갈 알맞은 이동 동사를 고르십시오.",
+                passage: "가: 약국에 가려면 어디로 가야 돼요?\n나: 저기 횡단보도를 (      ) 오른쪽으로 가면 있어요.",
+                options: ["건너서", "세워서", "지나서", "유턴해서"],
+                answer: 0,
+                hint: "횡단보도나 길을 넘어 반대쪽으로 이동할 때 쓰는 동사입니다.",
+                explanation: "횡단보도나 도로를 넘어가는 행동은 '건너다(건너서)'라고 표현합니다."
+            },
+            {
+                id: 5,
+                category: "어휘 (7과)",
+                question: "다음 설명에 알맞은 위치/장소 어휘를 고르십시오.",
+                passage: "도로나 길을 사이에 두고 바로 마주 보고 있는 건너편이나 반대쪽 위치를 뜻합니다.",
+                options: ["맞은편", "입구", "출구", "주차장"],
+                answer: 0,
+                hint: "길 건너 마주 보는 위치(=건너편)입니다.",
+                explanation: "마주 보고 있는 건너편 위치는 '맞은편'이라고 부릅니다."
+            },
+            {
+                id: 6,
+                category: "어휘 (7과)",
+                question: "다음 빈칸에 들어갈 지하철 노선 단위 단어를 고르십시오.",
+                passage: "가: 시청역에 가려면 몇 (      ) 지하철을 타야 돼요?\n나: 지하철 2(      )을/를 타면 바로 가요.",
+                options: ["호선", "번", "층", "개"],
+                answer: 0,
+                hint: "한국 지하철 노선 번호 뒤에 붙는 단위입니다. (예: 1호선, 2호선)",
+                explanation: "지하철의 노선 구분을 나타내는 단위 명사는 '호선'입니다."
+            },
+            {
+                id: 7,
+                category: "문법 (7과)",
+                question: "다음 대화의 빈칸에 알맞은 추측/질문 문법 형태를 고르십시오.",
+                passage: "가: 아이들이 매운 떡볶이를 잘 (      )?\n나: 안 매운 떡볶이니까 잘 먹을 거예요.",
+                options: ["먹을까요", "먹는 게 어때요", "먹고 나서요", "먹으니까요"],
+                answer: 0,
+                hint: "상대방의 의견이나 가능성에 대한 추측을 묻는 '동사 + -(으)ㄹ까요?' 형태입니다.",
+                explanation: "'먹다'(받침 O) + '-(으)ㄹ까요?' -> '먹을까요?'가 질문으로 가장 알맞습니다."
+            },
+            {
+                id: 8,
+                category: "문법 (7과)",
+                question: "다음 'ㄹ' 받침 동사 '팔다'의 올바른 추측 질문 형태를 고르십시오.",
+                passage: "가: 저 백화점에서 예쁜 꽃을 (      )?\n나: 네, 아마 팔 거예요. 하지만 조금 비쌀 수 있어요.",
+                options: ["팔까요", "팔을까요", "파니까요", "팔 것인데요"],
+                answer: 0,
+                hint: "'ㄹ' 받침 동사 뒤에 '-(으)ㄹ까요?'가 결합할 때 'ㄹ'이 유지/탈락하는 규칙을 떠올려 보세요.",
+                explanation: "'팔다'는 받침 'ㄹ'이 있으므로 그대로 '-(으)ㄹ까요' 어미와 만나 '팔까요?'가 됩니다."
+            },
+            {
+                id: 9,
+                category: "문법 (7과)",
+                question: "다음 빈칸에 알맞은 과거 상태에 대한 추측 질문을 고르십시오.",
+                passage: "가: 부산으로 간 다니엘 씨가 지금쯤 부산역에 (      )?\n나: 네, 기차 시간에 맞게 잘 도착했을 거예요.",
+                options: ["도착했을까요", "도착할까요", "도착하니까요", "도착하는 게 어때요"],
+                answer: 0,
+                hint: "이미 완료된 과거 동작에 대한 추측을 질문하는 '동사 + -았/었을까요?'입니다.",
+                explanation: "이미 기차가 도착했을지 완료 여부를 추측하여 물어보므로 '도착했을까요?'가 올바릅니다."
+            },
+            {
+                id: 10,
+                category: "문법 (7과)",
+                question: "다음 빈칸에 알맞은 날씨 추측 질문 형태를 고르십시오.",
+                passage: "가: 내일 야외로 소풍을 가려고 하는데 날씨가 (      )?\n나: 일기예보를 봤는데 아주 화창하고 좋을 거예요.",
+                options: ["좋을까요", "좋을 테인데요", "좋으니까요", "좋은 게 어때요"],
+                answer: 0,
+                hint: "형용사 '좋다' + '-(으)ㄹ까요?' 결합",
+                explanation: "미래 날씨에 대한 추측 생각을 질문하는 상황이므로 '좋을까요?'가 가장 적절합니다."
+            },
+            {
+                id: 11,
+                category: "문법 (7과)",
+                question: "다음 대화의 빈칸에 알맞은 추측 응답 결합을 고르십시오.",
+                passage: "가: 수진 씨가 지금 사무실에서 일하고 있을까요?\n나: 네, 아직 퇴근 시간이 안 되었으니까 열심히 일하고 (      ).",
+                options: ["있을 것 같아요", "있는 게 어때요", "있고 나서요", "있으니까요"],
+                answer: 0,
+                hint: "상태나 행동에 대해 화자의 추측을 표현하는 '-(으)ㄹ 것 같다' 결합입니다.",
+                explanation: "질문('있을까요?')에 대응하여 확신 있는 추측 판단을 나타내는 '있을 것 같아요'가 자연스럽습니다."
+            },
+            {
+                id: 12,
+                category: "문법 (7과)",
+                question: "다음 빈칸에 알맞은 상황 추측 표현 형태를 고르십시오.",
+                passage: "가: 지금 퇴근 시간인데 도로에 차가 너무 많네요.\n나: 네, 차가 막혀서 약속 시간에 조금 (      ). 서두릅시다.",
+                options: ["늦을 것 같아요", "늦는 게 어때요", "늦고 나서요", "늦으니까요"],
+                answer: 0,
+                hint: "'늦다' + '-(으)ㄹ 것 같다' -> '늦을 것 같다'",
+                explanation: "현재 정체되는 도로 상황을 보고 지각 가능성을 추측하므로 '늦을 것 같아요'가 적절합니다."
+            },
+            {
+                id: 13,
+                category: "문법 (7과)",
+                question: "다음 'ㅂ' 불규칙 형용사 '춥다'의 알맞은 추측 활용형을 고르십시오.",
+                passage: "가: 저녁이 되니까 바람이 많이 부네요.\n나: 네, 밤에는 날씨가 많이 (      ). 외투를 챙기세요.",
+                options: ["추울 것 같아요", "춥을 것 같아요", "춥는 것 같아요", "추우니까요"],
+                answer: 0,
+                hint: "'춥다' + '-(으)ㄹ 것 같다' 결합 시 'ㅂ'이 '우'로 변경됩니다.",
+                explanation: "'춥다' 어간의 'ㅂ'이 모음 어미 앞에서 '우'로 바뀌어 '추울 것 같아요'가 정답입니다."
+            },
+            {
+                id: 14,
+                category: "문법 (7과)",
+                question: "다음 빈칸에 들어갈 명사 추측 형태 '명사 + 일 것 같다'를 고르십시오.",
+                passage: "가: 저기 정장을 입고 계신 분이 선생님이세요?\n나: 글쎄요. 아마 우리 학교 새로운 (      ).",
+                options: ["선생님일 것 같아요", "선생님을 것 같아요", "선생님이 있을 것 같아요", "선생님이 되는 게 어때요"],
+                answer: 0,
+                hint: "명사 뒤에는 '일 것 같다' 형태가 연결됩니다.",
+                explanation: "명사 '선생님' 뒤에 추측 어미가 붙어 '선생님일 것 같아요'가 올바른 표현입니다."
+            },
+            {
+                id: 15,
+                category: "문법 (7과)",
+                question: "다음 'ㄹ' 받침 동사 '만들다'의 올바른 추측 결합을 고르십시오.",
+                passage: "가: 제니 씨가 케이크를 직접 만들었을까요?\n나: 네, 제니 씨 요리 실력이 좋으니까 맛있게 (      ).",
+                options: ["만들었을 것 같아요", "만들를 것 같아요", "만들어서 보였어요", "만들으니까요"],
+                answer: 0,
+                hint: "과거 완료 추측 '-았/었을 것 같다' 결합",
+                explanation: "제니 씨가 이미 만든 행위에 대한 추측이므로 과거 추측형 '만들었을 것 같아요'가 올바릅니다."
+            },
+            {
+                id: 16,
+                category: "문법 (7과)",
+                question: "다음 빈칸에 들어갈 상태 추측 표현을 고르십시오.",
+                passage: "가: 이 가방이 너무 무거워 보이네요. 들어 드릴까요?\n나: 괜찮아요. 보기보다 가방이 별로 (      ).",
+                options: ["안 무거울 것 같아요", "무거운 게 어때요", "무겁고 나서요", "무거우니까요"],
+                answer: 0,
+                hint: "부정 '안' + 형용사 '무겁다' + '-(으)ㄹ 것 같다'",
+                explanation: "가방 상태에 대해 부정 추측을 나타내며 '안 무거울 것 같아요'가 가장 잘 어울립니다."
+            },
+            {
+                id: 17,
+                category: "문법 (7과)",
+                question: "다음 대화의 빈칸에 알맞은 간접 의문문 형태를 고르십시오.",
+                passage: "가: 혹시 지하철역이 어디에 (      )?\n나: 네, 저 사거리에서 오른쪽으로 가면 바로 나와요.",
+                options: ["있는지 아세요", "있을 것 같아요", "있고 나서요", "있으니까요"],
+                answer: 0,
+                hint: "존재 유무나 장소를 아는지 물어보는 '동사/있다 + -는지 알다/모르다' 구문입니다.",
+                explanation: "'있다/없다' 뒤에는 '-는지 알다/모르다'가 결합하므로 '있는지 아세요?'가 자연스러운 길 묻기 표현입니다."
+            },
+            {
+                id: 18,
+                category: "문법 (7과)",
+                question: "다음 형용사 '멀다'의 간접 의문문 간결 활용 형태를 고르십시오.",
+                passage: "가: 여기에서 박물관까지 (      )?\n나: 아니요, 걸어서 5분 정도 걸리니까 가까워요.",
+                options: ["먼지 아세요", "멀는지 아세요", "멀은지 아세요", "멀니까 아세요"],
+                answer: 0,
+                hint: "형용사 '멀다' + '-(으)ㄴ지' 결합 시 받침 'ㄹ'이 탈락하여 '먼지'가 됩니다.",
+                explanation: "'멀다'는 'ㄹ' 탈락 형용사이므로 '-(으)ㄴ지'와 결합하여 '먼지 아세요?'가 맞습니다."
+            },
+            {
+                id: 19,
+                category: "문법 (7과)",
+                question: "다음 빈칸에 들어갈 '명사 + 인지 알다/모르다' 알맞은 형태를 고르십시오.",
+                passage: "가: 오늘 모임 장소가 (      )?\n나: 네, 강남역 근처에 있는 한국 식당이에요.",
+                options: ["어디인지 아세요", "어디는지 아세요", "어디를 아세요", "어디에서 아세요"],
+                answer: 0,
+                hint: "의문명사 '어디' 뒤에 '인지 아세요?'가 연결됩니다.",
+                explanation: "명사 '어디' 뒤에는 '인지'가 연결되어 '어디인지 아세요?'가 완성됩니다."
+            },
+            {
+                id: 20,
+                category: "문법 (7과)",
+                question: "다음 대화의 빈칸에 알맞은 간접 의문문 응답 표현을 고르십시오.",
+                passage: "가: 마리 씨가 왜 오늘 학교에 안 왔어요?\n나: 글쎄요, 저도 마리 씨가 왜 (      ).",
+                options: ["안 왔는지 모르겠어요", "안 왔을 것 같아요", "안 오고 나서요", "안 오니까요"],
+                answer: 0,
+                hint: "이유나 사실을 알지 못함을 나타내는 '과거동사 + -았/었는지 모르다'입니다.",
+                explanation: "이유를 알지 못하는 상황이므로 '-았/었는지 모르겠어요'가 정답입니다."
+            },
+            {
+                id: 21,
+                category: "문법 (7과)",
+                question: "다음 'ㄹ' 받침 동사 '만들다'의 간접 의문문 결합 형태를 고르십시오.",
+                passage: "가: 이 맛있는 불고기를 어떻게 (      )?\n나: 네, 먼저 고기를 양념에 재운 후에 볶으면 돼요.",
+                options: ["만드는지 아세요", "만들는지 아세요", "만든 지 아세요", "만들으니까 아세요"],
+                answer: 0,
+                hint: "동사 어간 '만들다'에 '-는지'가 붙을 때는 받침 'ㄹ'이 탈락합니다.",
+                explanation: "'만들다' + '-는지' 결합 시 받침 'ㄹ'이 탈락하여 '만드는지 아세요?'가 됩니다."
+            },
+            {
+                id: 22,
+                category: "문법 (7과)",
+                question: "다음 빈칸에 들어갈 행동 전환 어미 '-다가'의 알맞은 형태를 고르십시오.",
+                passage: "가: 어제 밤에 공부 많이 했어요?\n나: 아니요, 방에서 책을 (      ) 졸려서 그냥 잤어요.",
+                options: ["읽다가", "읽고 나서", "읽으니까", "읽어 보고"],
+                answer: 0,
+                hint: "어떤 동작을 진행하는 도중에 다른 동작으로 전환됨을 나타내는 '동사 + -다가'입니다.",
+                explanation: "책 읽는 행동을 하던 중간에 자는 행동으로 전환되었으므로 '읽다가'가 가장 자연스럽습니다."
+            },
+            {
+                id: 23,
+                category: "문법 (7과)",
+                question: "다음 대화의 빈칸에 알맞은 동작 중단/전환 표현을 고르십시오.",
+                passage: "가: 길에서 오다가 누구를 만났어요?\n나: 네, 학교에 (      ) 옛날 친구를 만나서 이야기했어요.",
+                options: ["가다가", "가고 나서", "가니까", "가 본 적이 있어서"],
+                answer: 0,
+                hint: "이동 동작 중에 우연히 다른 사건이 일어난 상황입니다.",
+                explanation: "학교로 가던 도중에 친구를 만났으므로 '가다가'가 올바른 표현입니다."
+            },
+            {
+                id: 24,
+                category: "문법 (7과)",
+                question: "다음 문장의 빈칸에 들어갈 알맞은 '-다가' 활용 형태를 고르십시오.",
+                passage: "가: 목에 상처가 났네요. 무슨 일 있었어요?\n나: 밖에서 길을 (      ) 넘어져서 다쳤어요.",
+                options: ["걷다가", "걷고 나서", "걸으니까", "걸어 보고"],
+                answer: 0,
+                hint: "'걷다' 어간에 바로 '-다가'가 결합합니다.",
+                explanation: "동작 어간 '걷-'에 바로 '-다가'가 연결되어 '걷다가'가 됩니다. ('ㄷ' 불규칙은 모음 어미 앞에서만 'ㄹ'로 바뀜)"
+            },
+            {
+                id: 25,
+                category: "종합 (7과)",
+                question: "다음 길 찾기 대화의 빈칸 (A)와 (B)에 들어갈 말로 가장 알맞게 짝지어진 것을 고르십시오.",
+                passage: "가: 실례지만 시청이 어디에 (  A  )?\n나: 저기 사거리에서 우회전해서 쭉 (  B  ) 바로 나와요.",
+                options: [
+                    "(A) 있는지 아세요 - (B) 가시면",
+                    "(A) 있을 것 같아요 - (B) 가다가",
+                    "(A) 있는지 모르겠어요 - (B) 가고 나서",
+                    "(A) 있을까요 - (B) 가니까"
+                ],
+                answer: 0,
+                hint: "A: 위치 정보를 정중하게 묻는 표현, B: 길 안내 조건/방법을 제시하는 표현",
+                explanation: "A에는 위치를 알고 있는지 확인하는 '있는지 아세요?', B에는 이동 방법 조건을 나타내는 '가시면'이 들어가는 것이 대화 흐름상 올바릅니다."
+            }
+        ];
+
+        function QuizApp() {
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [selectedAnswers, setSelectedAnswers] = useState({});
+            const [submitted, setSubmitted] = useState({});
+            const [showHint, setShowHint] = useState({});
+            const [isGridOpen, setIsGridOpen] = useState(false);
+
+            const q = unit7Questions[currentIdx];
+
+            const handleSelect = (optionIdx) => {
+                if (submitted[q.id]) return;
+                setSelectedAnswers(prev => ({ ...prev, [q.id]: optionIdx }));
+            };
+
+            const handleSubmit = () => {
+                if (selectedAnswers[q.id] === undefined) return;
+                setSubmitted(prev => ({ ...prev, [q.id]: true }));
+            };
+
+            const toggleHint = () => {
+                setShowHint(prev => ({ ...prev, [q.id]: !prev[q.id] }));
+            };
+
+            const totalAnswered = Object.keys(submitted).length;
+            const correctCount = Object.keys(submitted).filter(
+                qId => selectedAnswers[qId] === unit7Questions.find(item => item.id === Number(qId))?.answer
+            ).length;
+
+            return (
+                <div className="max-w-3xl mx-auto px-4 py-8">
+                    {}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <span className="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                    서울대 한국어 2A • 7과 길 찾기
+                                </span>
+                                <h1 className="text-2xl font-bold text-slate-800 mt-2">7과 형성평가 (25문항)</h1>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button 
+                                    onClick={() => setIsGridOpen(!isGridOpen)}
+                                    className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition-colors"
+                                >
+                                    <i className="fa-solid fa-grid-2"></i>
+                                    전체 문항 ({totalAnswered}/25)
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Progress Indicator */}
+                        <div className="mt-4">
+                            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                                <span>진행률: {Math.round((totalAnswered / 25) * 100)}%</span>
+                                <span>정답: {correctCount} / {totalAnswered}개</span>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div 
+                                    className="bg-teal-600 h-full transition-all duration-300"
+                                    style={{ width: `${(totalAnswered / 25) * 100}%` }}
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {}
+                    {isGridOpen && (
+                        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 mb-6 transition-all">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-bold text-slate-800">문항 빠르게 이동</h3>
+                                <div className="flex items-center gap-3 text-xs">
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-slate-200"></span> 미풀음</span>
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-emerald-500"></span> 정답</span>
+                                    <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-rose-500"></span> 오답</span>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                                {unit7Questions.map((item, idx) => {
+                                    const isSub = submitted[item.id];
+                                    const isCorr = selectedAnswers[item.id] === item.answer;
+                                    let btnBg = "bg-slate-100 text-slate-700 hover:bg-slate-200";
+
+                                    if (isSub) {
+                                        btnBg = isCorr ? "bg-emerald-500 text-white font-bold" : "bg-rose-500 text-white font-bold";
+                                    } else if (selectedAnswers[item.id] !== undefined) {
+                                        btnBg = "bg-teal-100 text-teal-800 font-bold border border-teal-300";
+                                    }
+
+                                    if (currentIdx === idx) {
+                                        btnBg += " ring-2 ring-teal-600 ring-offset-2";
+                                    }
+
+                                    return (
+                                        <button
+                                            key={item.id}
+                                            onClick={() => { setCurrentIdx(idx); setIsGridOpen(false); }}
+                                            className={`h-10 rounded-xl text-xs transition-all flex items-center justify-center ${btnBg}`}
+                                        >
+                                            {item.id}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {}
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                <i className="fa-solid fa-map-location-dot text-teal-500"></i>
+                                {q.category}
+                            </span>
+                            <span className="text-sm font-semibold text-slate-400">
+                                문항 {q.id} / 25
+                            </span>
+                        </div>
+
+                        <h2 className="text-lg font-bold text-slate-800 leading-relaxed mb-4">
+                            {q.question}
+                        </h2>
+
+                        {q.passage && (
+                            <div className="bg-slate-50 border-l-4 border-teal-500 p-4 my-4 rounded-r-xl text-sm font-medium text-slate-700 whitespace-pre-line leading-relaxed">
+                                {q.passage}
+                            </div>
+                        )}
+
+                        {/* Options List */}
+                        <div className="space-y-3 mt-6">
+                            {q.options.map((opt, idx) => {
+                                const isSelected = selectedAnswers[q.id] === idx;
+                                const isCorrect = q.answer === idx;
+                                const isSub = submitted[q.id];
+
+                                let borderStyle = "border-slate-200 hover:border-teal-300 hover:bg-slate-50/50";
+                                let badgeBg = "bg-slate-100 text-slate-600";
+
+                                if (isSub) {
+                                    if (isCorrect) {
+                                        borderStyle = "border-emerald-500 bg-emerald-50/60 text-emerald-900 font-semibold";
+                                        badgeBg = "bg-emerald-500 text-white";
+                                    } else if (isSelected) {
+                                        borderStyle = "border-rose-500 bg-rose-50/60 text-rose-900 font-semibold";
+                                        badgeBg = "bg-rose-500 text-white";
+                                    } else {
+                                        borderStyle = "border-slate-200 opacity-50";
+                                    }
+                                } else if (isSelected) {
+                                    borderStyle = "border-teal-600 bg-teal-50/50 text-teal-900 font-semibold";
+                                    badgeBg = "bg-teal-600 text-white";
+                                }
+
+                                return (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleSelect(idx)}
+                                        disabled={isSub}
+                                        className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between ${borderStyle}`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors ${badgeBg}`}>
+                                                {idx + 1}
+                                            </span>
+                                            <span className="text-sm">{opt}</span>
+                                        </div>
+                                        {isSub && isCorrect && (
+                                            <i className="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                                        )}
+                                        {isSub && isSelected && !isCorrect && (
+                                            <i className="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {}
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                            <button
+                                onClick={toggleHint}
+                                className="text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5"
+                            >
+                                <i className="fa-solid fa-lightbulb text-amber-500"></i>
+                                힌트 {showHint[q.id] ? "숨기기" : "보기"}
+                            </button>
+
+                            {!submitted[q.id] && (
+                                <button
+                                    onClick={handleSubmit}
+                                    disabled={selectedAnswers[q.id] === undefined}
+                                    className="text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-40 px-5 py-2 rounded-xl transition-colors shadow-sm"
+                                >
+                                    정답 채점하기
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Hint Box */}
+                        {showHint[q.id] && (
+                            <div className="mt-4 bg-amber-50/80 border border-amber-200 text-amber-900 text-xs p-4 rounded-xl flex items-start gap-2.5">
+                                <i className="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                                <div>
+                                    <span className="font-bold block mb-0.5">도움말 힌트</span>
+                                    {q.hint}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Explanation Box */}
+                        {submitted[q.id] && (
+                            <div className={`mt-4 border p-4 rounded-xl text-xs space-y-1.5 ${
+                                selectedAnswers[q.id] === q.answer 
+                                    ? "bg-emerald-50/80 border-emerald-200 text-emerald-900" 
+                                    : "bg-rose-50/80 border-rose-200 text-rose-900"
+                            }`}>
+                                <div className="flex items-center gap-2 font-bold text-sm">
+                                    <i className={`fa-solid ${selectedAnswers[q.id] === q.answer ? "fa-circle-check text-emerald-600" : "fa-circle-xmark text-rose-600"}`}></i>
+                                    {selectedAnswers[q.id] === q.answer ? "정답입니다!" : "오답입니다!"}
+                                </div>
+                                <p><strong>정답:</strong> {q.answer + 1}번 ({q.options[q.answer]})</p>
+                                <p className="leading-relaxed"><strong>해설:</strong> {q.explanation}</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {}
+                    <div className="flex justify-between items-center">
+                        <button
+                            disabled={currentIdx === 0}
+                            onClick={() => setCurrentIdx(prev => prev - 1)}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-semibold text-sm rounded-xl hover:bg-slate-50 disabled:opacity-40 shadow-sm transition-all"
+                        >
+                            <i className="fa-solid fa-arrow-left"></i> 이전 문제
+                        </button>
+                        <button
+                            disabled={currentIdx === unit7Questions.length - 1}
+                            onClick={() => setCurrentIdx(prev => prev + 1)}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white font-semibold text-sm rounded-xl hover:bg-teal-700 disabled:opacity-40 shadow-sm transition-all"
+                        >
+                            다음 문제 <i className="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    {/* Back to Home */}
+                    <div className="mt-8 text-center">
+                        <a
+                            href="index.html"
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-sky-600 transition-colors"
+                        >
+                            <i className="fa-solid fa-house"></i>
+                            과 목록으로 돌아가기
+                        </a>
+                    </div>
+
+                    {/* Footer */}
+                    <footer className="mt-10 pb-6 text-center text-xs text-slate-400">
+                        &copy; {new Date().getFullYear()} Hyehyun Chun. All rights reserved.
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<QuizApp />);
+    </script>
+</body>
+</html>
